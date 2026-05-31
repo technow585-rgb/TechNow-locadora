@@ -1,0 +1,905 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TechNow LTDA - Locação de Eletrônicos</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ["Inter", "ui-sans-serif", "system-ui", "sans-serif"],
+              display: ["Space Grotesk", "sans-serif"],
+              mono: ["JetBrains Mono", "monospace"]
+            }
+          }
+        }
+      };
+    </script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style type="text/css">
+      ::-webkit-scrollbar { width: 8px; height: 8px; }
+      ::-webkit-scrollbar-track { background: #020617; }
+      ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 4px; }
+      ::-webkit-scrollbar-thumb:hover { background: #334155; }
+      .spec-text-block {
+        user-select: text !important;
+        -webkit-user-select: text !important;
+        -moz-user-select: text !important;
+        -ms-user-select: text !important;
+      }
+    </style>
+  </head>
+  <body class="bg-[#020617] text-slate-100 font-sans selection:bg-blue-600 selection:text-white antialiased">
+
+    <!-- FLOATING SUCCESS TOAST -->
+    <div id="visual-success-toast" class="fixed top-24 left-1/2 z-50 hidden flex items-center space-x-3 bg-slate-950 border border-emerald-500/30 text-white rounded-2xl px-6 py-4 shadow-2xl w-[90%] max-w-lg transition-all duration-300 transform -translate-x-1/2 -translate-y-4 opacity-0">
+      <div class="w-10 h-10 rounded-full bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center shrink-0">
+        <i data-lucide="check-circle-2" class="w-5.5 h-5.5 text-emerald-400"></i>
+      </div>
+      <div class="flex-grow text-left">
+        <p class="font-semibold text-sm text-white">Proposta Enviada com Sucesso!</p>
+        <p class="text-xs text-slate-400 leading-normal mt-0.5">O sistema registrou a solicitação do equipamento. Nossa equipe enviará o contrato comercial completo em poucas horas no seu e-mail corporativo.</p>
+      </div>
+      <button onclick="hideToast('success')" class="text-slate-400 hover:text-white transition-colors cursor-pointer shrink-0 border-none bg-transparent">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+    </div>
+
+    <!-- FLOATING ERROR TOAST -->
+    <div id="visual-error-toast" class="fixed top-24 left-1/2 z-50 hidden flex items-center space-x-3 bg-slate-950 border border-rose-500/30 text-white rounded-2xl px-6 py-4 shadow-2xl w-[90%] max-w-lg transition-all duration-300 transform -translate-x-1/2 -translate-y-4 opacity-0">
+      <div class="w-10 h-10 rounded-full bg-rose-500/10 border border-rose-500/30 flex items-center justify-center shrink-0">
+        <i data-lucide="x-circle" class="w-5.5 h-5.5 text-rose-400"></i>
+      </div>
+      <div class="flex-grow text-left">
+        <p class="font-semibold text-sm text-white">Erro de Validação</p>
+        <p id="error-toast-message" class="text-xs text-slate-400 leading-normal mt-0.5">Por favor, verifique os campos do formulário.</p>
+      </div>
+      <button onclick="hideToast('error')" class="text-slate-400 hover:text-white transition-colors cursor-pointer shrink-0 border-none bg-transparent">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+    </div>
+
+    <!-- HEADER -->
+    <header id="app-header" class="sticky top-0 z-40 bg-[#020617]/90 backdrop-blur-md border-b border-slate-900">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between items-center h-16">
+          <div onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" class="flex items-center space-x-3 cursor-pointer group" id="header-brand-logo">
+            <div class="relative w-12 h-10 rounded-lg overflow-hidden flex items-center justify-center border border-slate-800 bg-white p-0.5 shadow-md group-hover:scale-105 duration-200">
+              <span class="absolute font-display font-black text-xs text-blue-600 select-none">T.Now</span>
+            </div>
+            <span class="font-display font-bold text-xl tracking-tight text-white">
+              Tech<span class="text-blue-500">Now</span>
+              <span class="ml-1.5 text-[10px] font-mono text-slate-500 font-light hidden sm:inline-block">HaaS v1.2</span>
+            </span>
+          </div>
+          <nav class="hidden md:flex items-center space-x-8">
+            <button onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" class="text-sm font-medium text-slate-400 hover:text-white transition-colors cursor-pointer border-none bg-transparent">Início</button>
+            <button onclick="scrollToSection('devices-catalog-section')" class="text-sm font-medium text-slate-400 hover:text-white transition-colors cursor-pointer border-none bg-transparent">Modelos Disponíveis</button>
+            <button onclick="scrollToSection('register-section')" class="text-sm font-semibold text-blue-500 hover:text-blue-400 transition-colors cursor-pointer border-none bg-transparent flex items-center gap-1.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-blue-500 animate-ping"></span>
+              Formulário de Aluguel
+            </button>
+
+          </nav>
+          <div class="hidden md:flex items-center">
+            <button onclick="scrollToSection('register-section')" class="inline-flex items-center justify-center px-4 py-2 text-xs font-semibold rounded-lg text-black bg-white hover:bg-slate-200 border border-white transition-all shadow-sm hover:shadow-md cursor-pointer group">
+              <span>Solicitar Cotação</span>
+              <i data-lucide="arrow-right" class="ml-1.5 w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform text-black"></i>
+            </button>
+          </div>
+          <div class="md:hidden">
+            <button onclick="toggleMobileMenu()" class="p-2 rounded-md text-slate-400 hover:text-white hover:bg-slate-900 focus:outline-none cursor-pointer border-none bg-transparent">
+              <i id="burger-menu-icon" data-lucide="menu" class="h-6 w-6"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div id="mobile-menu-panel" class="hidden md:hidden border-b border-slate-900 bg-[#020617] overflow-hidden transition-all duration-300">
+        <div class="px-3 pt-2 pb-5 space-y-1.5 sm:px-4 text-left">
+          <button onclick="window.scrollTo({ top: 0, behavior: 'smooth' }); toggleMobileMenu();" class="block w-full text-left px-3 py-2.5 rounded-md text-base font-medium text-slate-300 hover:text-white hover:bg-slate-900 border-none bg-transparent">Início</button>
+          <button onclick="scrollToSection('devices-catalog-section'); toggleMobileMenu();" class="block w-full text-left px-3 py-2.5 rounded-md text-base font-medium text-slate-300 hover:text-white hover:bg-slate-900 border-none bg-transparent">Modelos Disponíveis</button>
+          <button onclick="scrollToSection('register-section'); toggleMobileMenu();" class="block w-full text-left px-3 py-2.5 rounded-md text-base font-semibold text-blue-500 hover:bg-slate-900 border-none bg-transparent">Formulário de Aluguel</button>
+
+          <div class="pt-4 border-t border-slate-900">
+            <button onclick="scrollToSection('register-section'); toggleMobileMenu();" class="flex w-full items-center justify-center px-4 py-3 rounded-lg text-black bg-white hover:bg-slate-200 transition-colors text-base font-semibold border-none cursor-pointer">Solicitar Cotação</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-grow">
+
+      <!-- HERO -->
+      <section id="hero-banner" class="relative overflow-hidden bg-[#020617] text-white min-h-[80vh] flex items-center border-b border-slate-900">
+        <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(37,99,235,0.18),transparent_50%)]"></div>
+        <div class="absolute inset-0 bg-[radial-gradient(circle_at_bottom_left,rgba(37,99,235,0.07),transparent_40%)]"></div>
+        <div class="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.01)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.01)_1px,transparent_1px)] bg-[size:4rem_4rem]"></div>
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24 z-10 w-full text-left">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
+            <div class="lg:col-span-7 flex flex-col justify-center space-y-8">
+              <div class="inline-flex self-start items-center space-x-2 bg-blue-500/10 border border-blue-500/30 px-3.5 py-1.5 rounded-full">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5 text-blue-400 animate-pulse"></i>
+                <span class="text-[11px] font-bold text-blue-400 tracking-widest uppercase font-mono">Hardware as a Service (HaaS)</span>
+              </div>
+              <div class="space-y-4">
+                <h1 class="font-display text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight leading-none text-white">
+                  Locação de Hardware <br />
+                  <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-blue-500 to-white">Sem Burocracia</span>
+                </h1>
+                <p class="text-slate-400 text-lg md:text-xl max-w-2xl font-light leading-relaxed">Solução inteligente de aluguel para notebooks, supercomputadores de mesa (Workstations) e servidores dedicados de alta performance. Reduza custos de CAPEX, simplifique a TI e escale seu negócio instantaneamente.</p>
+                <div class="flex items-center gap-4 pt-2">
+                  <div class="flex -space-x-3">
+                    <div class="w-9 h-9 rounded-full bg-[#1e293b] border-2 border-[#020617] flex items-center justify-center text-[9px] font-mono font-black text-slate-300">AS</div>
+                    <div class="w-9 h-9 rounded-full bg-blue-950 border-2 border-[#020617] flex items-center justify-center text-[9px] font-mono font-black text-blue-300">DN</div>
+                    <div class="w-9 h-9 rounded-full bg-slate-900 border-2 border-[#020617] flex items-center justify-center text-[9px] font-mono font-black text-slate-400">+2k</div>
+                  </div>
+                  <span class="text-xs font-light text-slate-500">Mais de 2.000 máquinas prontas para envio imediato para todo o país</span>
+                </div>
+              </div>
+              <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 pt-2">
+                <button onclick="scrollToSection('devices-catalog-section')" class="inline-flex items-center justify-center px-8 py-4 bg-blue-600 hover:bg-blue-500 text-white font-bold hover:scale-[1.02] text-base rounded-xl transition-all shadow-lg hover:shadow-white/5 cursor-pointer border-none">
+                  <span>Explorar Modelos Técnicos</span>
+                  <i data-lucide="arrow-right" class="ml-2 w-4 h-4 text-white"></i>
+                </button>
+                <button onclick="scrollToSection('register-section')" class="inline-flex items-center justify-center px-8 py-4 bg-transparent hover:bg-white/5 text-base font-semibold rounded-xl text-slate-300 hover:text-white transition-colors border border-slate-800 cursor-pointer">Cotar com Especialista</button>
+              </div>
+              <div class="grid grid-cols-3 gap-6 pt-10 border-t border-slate-900">
+                <div>
+                  <span class="font-display text-2xl sm:text-3xl font-extrabold text-white">99.99%</span>
+                  <p class="text-[10px] text-slate-500 font-mono mt-1 uppercase tracking-wider">Acordo de SLA de Uptime</p>
+                </div>
+                <div>
+                  <span class="font-display text-2xl sm:text-3xl font-extrabold text-blue-500">D+1</span>
+                  <p class="text-[10px] text-slate-500 font-mono mt-1 uppercase tracking-wider">Substituição em campo</p>
+                </div>
+                <div>
+                  <span class="font-display text-2xl sm:text-3xl font-extrabold text-white">0%</span>
+                  <p class="text-[10px] text-slate-500 font-mono mt-1 uppercase tracking-wider">Investimento inicial</p>
+                </div>
+              </div>
+            </div>
+            <div class="lg:col-span-5 flex justify-center items-center relative" id="developer-console-panel">
+              <div class="w-full max-w-md bg-gradient-to-tr from-[#020617] to-slate-950 border border-slate-900 rounded-3xl p-6 sm:p-8 shadow-2xl relative text-left">
+                <div class="absolute -top-4 -right-4 w-28 h-28 bg-blue-600/10 blur-3xl rounded-full"></div>
+                <div class="flex items-center justify-between mb-6">
+                  <div class="flex items-center space-x-1.5">
+                    <div class="w-2.5 h-2.5 rounded-full bg-rose-500"></div>
+                    <div class="w-2.5 h-2.5 rounded-full bg-amber-400"></div>
+                    <div class="w-2.5 h-2.5 rounded-full bg-emerald-500"></div>
+                  </div>
+                  <div class="flex items-center space-x-2">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
+                    <span class="px-2.5 py-0.5 rounded-full bg-slate-900 border border-slate-800 text-[9px] uppercase tracking-widest font-mono text-slate-400 flex items-center space-x-1">
+                      <i data-lucide="clock" class="w-3 h-3 text-blue-500 shrink-0"></i>
+                      <span id="utc-time-indicator">00:00:00 UTC</span>
+                    </span>
+                  </div>
+                </div>
+                <div class="space-y-6">
+                  <div class="space-y-1.5">
+                    <span class="text-[10px] font-mono text-slate-500 uppercase tracking-widest flex items-center space-x-1.5">
+                      <i data-lucide="terminal" class="w-3.5 h-3.5 text-blue-500 shrink-0"></i>
+                      <span>SaaS API Streamer</span>
+                    </span>
+                    <div id="terminal-logs-view" class="bg-black/80 p-4 rounded-xl border border-slate-900 font-mono text-[11px] text-blue-400 space-y-1.5 min-h-[145px] overflow-hidden text-left"></div>
+                  </div>
+                  <div class="bg-[#0f172a]/40 border border-slate-900 rounded-2xl p-4 space-y-3">
+                    <div class="flex justify-between items-center text-xs">
+                      <span class="text-slate-400">Modelo Selecionado:</span>
+                      <span id="console-selected-name" class="font-mono text-white font-bold">Nenhum</span>
+                    </div>
+                    <div class="flex justify-between items-center text-xs">
+                      <span class="text-slate-400">Diária Unitária:</span>
+                      <span id="console-selected-rate" class="font-mono text-blue-400 font-bold">R$ 0,00</span>
+                    </div>
+                    <div class="flex justify-between items-center text-xs">
+                      <span class="text-slate-400">Total Previsto:</span>
+                      <span id="console-selected-total" class="font-mono text-emerald-400 font-bold">R$ 0,00</span>
+                    </div>
+                  </div>
+                  <div class="text-center">
+                    <p class="text-[10px] text-slate-500 font-light leading-relaxed m-0">Selecione qualquer máquina no catálogo abaixo para ver os cálculos de diária atualizarem no simulador de terminal.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CATALOGUE -->
+      <section id="devices-catalog-section" class="py-24 bg-white text-slate-900 scroll-mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="text-center space-y-4 mb-14">
+            <span class="text-xs font-semibold text-blue-600 tracking-wider uppercase font-mono px-3.5 py-1 bg-blue-50 rounded-full">Catálogo de Hardware</span>
+            <h2 class="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-950">Escolha de Máquinas de Alto Desempenho</h2>
+            <p class="text-slate-500 text-base max-w-xl mx-auto font-light leading-relaxed">Notebooks gamers, workstations para inteligência artificial e servidores corporativos escaláveis. Escolha e faça sua reserva sem processos burocráticos.</p>
+          </div>
+          <div class="bg-slate-50 border border-slate-100 rounded-3xl p-6 mb-12 shadow-sm space-y-6 text-left">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+              <div class="md:col-span-6 relative">
+                <div class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">
+                  <i data-lucide="search" class="w-5 h-5 shrink-0"></i>
+                </div>
+                <input type="text" id="catalog-search-input" placeholder="Pesquisar máquina por nome, CPU, placa de vídeo..." oninput="handleFiltersChange()" class="w-full pl-11 pr-4 py-3.5 bg-white border border-slate-200 focus:border-blue-600 focus:ring-1 focus:ring-blue-600 focus:outline-none rounded-xl text-sm text-slate-800 placeholder-slate-400 transition-all font-sans" />
+              </div>
+              <div class="md:col-span-3">
+                <select id="catalog-status-select" onchange="handleFiltersChange()" class="w-full px-4 py-3.5 bg-white border border-slate-200 focus:border-blue-600 focus:outline-none rounded-xl text-sm text-slate-700 transition-all font-sans">
+                  <option value="todos">Todos os Estoques</option>
+                  <option value="disponivel">Disponível</option>
+                  <option value="pouco_estoque">Pouco Estoque</option>
+                  <option value="indisponivel">Indisponível</option>
+                </select>
+              </div>
+              <div class="md:col-span-3 flex justify-end">
+                <button id="clear-selection-filter-btn" onclick="handleClearSelection()" class="hidden w-full inline-flex items-center justify-center space-x-2 px-4 py-3.5 border border-slate-200 hover:border-slate-350 hover:bg-slate-50 text-slate-600 font-semibold rounded-xl text-sm transition-all cursor-pointer bg-white">
+                  <i data-lucide="x" class="w-4 h-4 text-slate-500 shrink-0"></i>
+                  <span id="clear-selection-btn-text">Limpar Seleção</span>
+                </button>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 pt-4 border-t border-slate-150/65">
+              <span class="text-[10px] font-mono font-bold text-slate-400 uppercase tracking-widest mr-2">Categorias:</span>
+              <button onclick="setCategoryTab('todos')" id="tab-todos" class="px-4 py-2 text-xs font-bold rounded-xl transition-all cursor-pointer bg-blue-600 text-white shadow-sm">Todos</button>
+              <button onclick="setCategoryTab('notebook')" id="tab-notebook" class="px-4 py-2 text-xs font-bold rounded-xl transition-all cursor-pointer hover:bg-slate-150 hover:text-slate-900 bg-white border border-slate-200 text-slate-600">Laptops & Gaming</button>
+              <button onclick="setCategoryTab('desktop')" id="tab-desktop" class="px-4 py-2 text-xs font-bold rounded-xl transition-all cursor-pointer hover:bg-slate-150 hover:text-slate-900 bg-white border border-slate-200 text-slate-600">Workstations Desktop</button>
+              <button onclick="setCategoryTab('server')" id="tab-server" class="px-4 py-2 text-xs font-bold rounded-xl transition-all cursor-pointer hover:bg-slate-150 hover:text-slate-900 bg-white border border-slate-200 text-slate-600">Servidores & Infra</button>
+            </div>
+          </div>
+          <div id="catalog-devices-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 text-left"></div>
+        </div>
+      </section>
+
+      <!-- FORM -->
+      <section id="register-section" class="py-24 bg-slate-900 text-slate-100 relative scroll-mt-16">
+        <div class="absolute inset-0 bg-[radial-gradient(circle_at_bottom_right,rgba(37,99,235,0.12),transparent_40%)]"></div>
+        <div class="absolute inset-0 bg-[#020617]/50 pointer-events-none"></div>
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 z-10 w-full">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 text-left">
+            <div class="lg:col-span-7 space-y-8 bg-slate-950 p-6 sm:p-10 rounded-3xl border border-slate-850 shadow-xl">
+              <div class="space-y-2">
+                <span class="text-xs font-bold font-mono text-blue-500 uppercase tracking-widest">Etapa de Registro Técnico</span>
+                <h3 class="text-2xl sm:text-3xl font-black text-white font-display">Solicitar Proposta de Locação</h3>
+                <p class="text-xs text-slate-400 font-light leading-relaxed">Insira os dados cadastrais da empresa ou responsável para gerarmos a minuta do contrato comercial. Após o envio, você receberá a minuta contratual para assinatura em seu e-mail corporativo.</p>
+              </div>
+              <form id="rental-quotation-form" onsubmit="handleFormSubmission(event)" class="space-y-6">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div class="space-y-1.5 text-left">
+                    <label class="block text-[10px] font-bold font-mono text-slate-400 uppercase tracking-widest leading-none">Responsável Legal</label>
+                    <input type="text" id="input-nome" placeholder="Nome completo do assinante" class="w-full bg-[#020617] border border-slate-800 focus:border-blue-600 focus:outline-none rounded-xl px-4 py-3 text-xs text-white" required />
+                    <p id="error-nome" class="hidden text-[10px] text-rose-500 font-mono font-semibold">⚠ Nome inválido</p>
+                  </div>
+                  <div class="space-y-1.5 text-left">
+                    <label class="block text-[10px] font-bold font-mono text-slate-400 uppercase tracking-widest leading-none">CPF ou CNPJ</label>
+                    <input type="text" id="input-cpf" placeholder="000.000.000-00" oninput="maskCPF(this)" class="w-full bg-[#020617] border border-slate-800 focus:border-blue-600 focus:outline-none rounded-xl px-4 py-3 text-xs text-white" required />
+                    <p id="error-cpf" class="hidden text-[10px] text-rose-500 font-mono font-semibold">⚠ Digite 11 números</p>
+                  </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div class="space-y-1.5 text-left">
+                    <label class="block text-[10px] font-bold font-mono text-slate-400 uppercase tracking-widest leading-none">Telefone Corporativo</label>
+                    <input type="text" id="input-telefone" placeholder="(00) 00000-0000" oninput="maskTelefone(this)" class="w-full bg-[#020617] border border-slate-800 focus:border-blue-600 focus:outline-none rounded-xl px-4 py-3 text-xs text-white" required />
+                    <p id="error-telefone" class="hidden text-[10px] text-rose-500 font-mono font-semibold">⚠ Número incompleto</p>
+                  </div>
+                  <div class="space-y-1.5 text-left">
+                    <label class="block text-[10px] font-bold font-mono text-slate-400 uppercase tracking-widest leading-none">E-mail para Envio do Contrato</label>
+                    <input type="email" id="input-email" placeholder="exemplo@empresa.com.br" class="w-full bg-[#020617] border border-slate-800 focus:border-blue-600 focus:outline-none rounded-xl px-4 py-3 text-xs text-white" required />
+                    <p id="error-email" class="hidden text-[10px] text-rose-500 font-mono font-semibold">⚠ E-mail inválido</p>
+                  </div>
+                </div>
+                <div class="space-y-1.5 text-left">
+                  <label class="block text-[10px] font-bold font-mono text-slate-400 uppercase tracking-widest leading-none">Endereço Completo de Destino / Instalação</label>
+                  <input type="text" id="input-endereco" placeholder="Rua, número, complemento, bairro, cidade e CEP" class="w-full bg-[#020617] border border-slate-800 focus:border-blue-600 focus:outline-none rounded-xl px-4 py-3 text-xs text-white" required />
+                  <p id="error-endereco" class="hidden text-[10px] text-rose-500 font-mono font-semibold">⚠ Preencha o endereço completo</p>
+                </div>
+                <div class="border-t border-slate-850 pt-6">
+                  <span class="text-[10px] font-mono font-bold text-slate-500 uppercase tracking-widest block mb-4">Parâmetros de Período &amp; Estoque</span>
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="space-y-1.5 text-left">
+                      <label class="block text-[10px] font-bold font-mono text-slate-400 uppercase tracking-widest leading-none">Data Inicial</label>
+                      <input type="date" id="input-data-aluguel" onchange="recalculateTotals()" class="w-full bg-[#020617] border border-slate-800 focus:border-blue-600 focus:outline-none rounded-xl px-4 py-3 text-xs text-white" required />
+                      <p id="error-data-aluguel" class="hidden text-[10px] text-rose-500 font-mono font-semibold">⚠ Escolha data atual ou futura</p>
+                    </div>
+                    <div class="space-y-1.5 text-left">
+                      <label class="block text-[10px] font-bold font-mono text-slate-400 uppercase tracking-widest leading-none">Data Final (Devolução)</label>
+                      <input type="date" id="input-data-devolucao" onchange="recalculateTotals()" class="w-full bg-[#020617] border border-slate-800 focus:border-blue-600 focus:outline-none rounded-xl px-4 py-3 text-xs text-white" required />
+                      <p id="error-data-devolucao" class="hidden text-[10px] text-rose-500 font-mono font-semibold">⚠ Deve ser após data inicial</p>
+                    </div>
+                    <div class="space-y-1.5 text-left">
+                      <div class="flex justify-between items-center">
+                        <label class="block text-[10px] font-bold font-mono text-slate-400 uppercase tracking-widest leading-none">Quantidade</label>
+                        <span id="input-stock-avail-hint" class="text-[9px] font-mono font-bold text-blue-500">Selecione uma máquina</span>
+                      </div>
+                      <div class="flex items-center bg-[#020617] border border-slate-800 rounded-xl px-2 h-11">
+                        <button type="button" onclick="adjustQty(-1)" class="w-8 h-8 flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-900 rounded-lg text-sm transition-colors border-none bg-transparent cursor-pointer select-none">-</button>
+                        <input type="number" id="input-quantidade" value="1" min="1" oninput="recalculateTotals()" class="w-full bg-transparent text-center text-xs font-bold font-mono text-white focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" />
+                        <button type="button" onclick="adjustQty(1)" class="w-8 h-8 flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-900 rounded-lg text-sm transition-colors border-none bg-transparent cursor-pointer select-none">+</button>
+                      </div>
+                      <p id="error-quantidade" class="hidden text-[10px] text-rose-500 font-mono font-semibold">⚠ Estoque indisponível</p>
+                    </div>
+                  </div>
+                </div>
+                <div class="pt-6 border-t border-slate-850">
+                  <button type="submit" id="submit-form-button" class="w-full py-4 px-6 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-xl text-sm transition-all focus:outline-none flex items-center justify-center space-x-2 cursor-pointer shadow-lg hover:shadow-blue-500/10">
+                    <i data-lucide="check-square" class="w-4 h-4 text-white"></i>
+                    <span>Confirmar Solicitação e Enviar do Contrato</span>
+                  </button>
+                </div>
+              </form>
+            </div>
+            <div class="lg:col-span-5 bg-slate-950 p-6 sm:p-10 text-white flex flex-col justify-between space-y-8 rounded-3xl border border-slate-850 text-left relative overflow-hidden spec-text-block">
+              <div class="space-y-6">
+                <div class="space-y-3">
+                  <span class="text-[9px] font-mono font-bold uppercase tracking-wider text-slate-500 block">Equipamento Pré-Selecionado:</span>
+                  <div id="selected-device-summary-card" class="bg-slate-900 border border-slate-850 rounded-2xl p-4 space-y-3 relative selection:bg-blue-600/35 selection:text-white">
+                    <p class="text-xs text-slate-500 italic">Nenhum equipamento selecionado no catálogo.</p>
+                  </div>
+                </div>
+                <div class="border-t border-slate-850 pt-5 space-y-4">
+                  <span class="text-[9px] font-mono font-bold uppercase tracking-wider text-slate-500 block">Composição Simplificada de Custo:</span>
+                  <div class="space-y-2 text-xs font-mono">
+                    <div class="flex justify-between">
+                      <span class="text-slate-400">Valor Diário Unitário:</span>
+                      <span id="invoice-unit-rate" class="text-white font-bold">R$ 0,00</span>
+                    </div>
+                    <div class="flex justify-between">
+                      <span class="text-slate-400">Período de Locação (Dias):</span>
+                      <span id="invoice-duration-days" class="text-white font-bold">1 dia</span>
+                    </div>
+                    <div class="flex justify-between">
+                      <span class="text-slate-400">Quantidade Desejada:</span>
+                      <span id="invoice-qty-count" class="text-white font-bold">1 un.</span>
+                    </div>
+                    <div class="flex justify-between border-t border-slate-850/60 pt-2.5">
+                      <span class="text-slate-400 text-sm font-sans font-medium">Subtotal Geral:</span>
+                      <span id="invoice-total-rate" class="text-emerald-400 text-sm font-bold">R$ 0,00</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="bg-[#0f172a]/50 border border-slate-900 rounded-2xl p-4 text-[10px] space-y-1.5 text-slate-400">
+                <div class="flex items-center space-x-1.5 text-blue-400 font-bold">
+                  <i data-lucide="shield-alert" class="w-3.5 h-3.5 text-blue-400 shrink-0"></i>
+                  <span>INFORMAÇÃO DE FATURAMENTO</span>
+                </div>
+                <p class="leading-relaxed m-0 font-sans">*Não faturamos o valor agora. Uma análise de crédito PJ / PF será executada durante a aprovação do envio comercial corporativo.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+
+    </main>
+
+    <footer class="bg-black text-slate-500 border-t border-slate-950 overflow-hidden select-none py-12 text-xs">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-6">
+          <div class="flex items-center space-x-3">
+            <div class="w-8 h-8 rounded bg-slate-900 border border-slate-800 flex items-center justify-center text-[10px] font-black text-blue-500">T.N</div>
+            <span class="font-display font-black text-[#f8fafc]">Tech<span class="text-blue-500">Now</span></span>
+          </div>
+          <div class="flex flex-wrap justify-center gap-6 text-slate-400">
+            <span class="hover:text-white transition-colors cursor-pointer" onclick="scrollToSection('hero-banner')">Início</span>
+            <span class="hover:text-white transition-colors cursor-pointer" onclick="scrollToSection('devices-catalog-section')">Catálogo</span>
+            <span class="hover:text-white transition-colors cursor-pointer" onclick="scrollToSection('register-section')">Fazer Reserva</span>
+          </div>
+        </div>
+        <div class="border-t border-slate-950/20 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left text-[11px] text-slate-600">
+          <p class="m-0">&copy; 2026 TechNow LTDA. Todos os direitos reservados. CNPJ: 00.340.901/0001-92.</p>
+          <p class="m-0">Parceiro Oficial de Locação HaaS para Supercomputação e Servidores no Território Nacional.</p>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      // =============================================
+      // ESTADO GLOBAL
+      // =============================================
+      let devices = [];
+      let selectedDeviceId = null; // agora é o id_equipamento (número inteiro do banco)
+      let activeCategoryTab = "todos";
+
+      // =============================================
+      // MAPEAMENTO: resposta da API → formato interno
+      // =============================================
+      function mapApiDevice(e) {
+        // Monta specs a partir dos três campos separados do banco
+        const specParts = [];
+        if (e.processador_equipamento) specParts.push("Processador: " + e.processador_equipamento);
+        if (e.ram_equipamento)         specParts.push("Memória RAM: " + e.ram_equipamento);
+        if (e.gpu_equipamento)         specParts.push("Placa de Vídeo: " + e.gpu_equipamento);
+
+        // Determina status de estoque
+        const qty = e.quantidade_disponivel ?? 0;
+        let status = "disponivel";
+        if (qty === 0) status = "indisponivel";
+        else if (qty <= 2) status = "pouco_estoque";
+
+        return {
+          id:          e.id_equipamento,                          // INTEGER do banco
+          type:        (function() {
+            const t = (e.tipo_equipamento || "").toLowerCase();
+            if (t.includes("server") || t.includes("servidor")) return "server";
+            if (t.includes("desktop") || t.includes("workstation")) return "desktop";
+            return "notebook";
+          })(),
+          name:        e.nome_equipamento,
+          description: e.descricao_equipamento || "",
+          specs:       specParts.join("\n"),
+          dailyRate:   parseFloat(e.valor_diaria_equipamento) || 0,
+          stock:       qty,
+          status:      status,
+          image:       e.imagem_equipamento || "https://images.unsplash.com/photo-1603302576837-37561b2e2302?auto=format&fit=crop&w=600&q=80"
+        };
+      }
+
+      // =============================================
+      // CARREGAMENTO DO CATÁLOGO VIA API
+      // =============================================
+      async function loadDatabase() {
+        try {
+          const response = await fetch("/api/catalogo");
+          if (!response.ok) throw new Error("Falha na API");
+          const data = await response.json();
+          devices = data.map(mapApiDevice);
+        } catch (err) {
+          console.warn("API indisponível, usando dados locais.", err);
+          devices = [];
+        }
+
+        // Valida seleção atual
+        if (selectedDeviceId !== null) {
+          const exists = devices.some(d => d.id === selectedDeviceId);
+          if (!exists) selectedDeviceId = null;
+        }
+      }
+
+      async function reloadCatalogFromAPI() {
+        await loadDatabase();
+        renderCatalog();
+        renderSelectedSummary();
+        recalculateTotals();
+        renderTerminalStream();
+        showToastMessage("Catálogo recarregado da API com sucesso!", "success");
+      }
+
+      // =============================================
+      // UTILITÁRIOS DE NAVEGAÇÃO / UI
+      // =============================================
+      function scrollToSection(id) {
+        const el = document.getElementById(id);
+        if (el) el.scrollIntoView({ behavior: "smooth" });
+      }
+
+      let mobileMenuOpened = false;
+      function toggleMobileMenu() {
+        const menu = document.getElementById("mobile-menu-panel");
+        const icon = document.getElementById("burger-menu-icon");
+        mobileMenuOpened = !mobileMenuOpened;
+        menu.classList.toggle("hidden", !mobileMenuOpened);
+        icon.setAttribute("data-lucide", mobileMenuOpened ? "x" : "menu");
+        lucide.createIcons();
+      }
+
+      function startLiveUTCClock() {
+        const el = document.getElementById("utc-time-indicator");
+        function tick() {
+          if (el) el.innerText = new Date().toLocaleTimeString("pt-BR", { hour12: false }) + " UTC";
+        }
+        tick();
+        setInterval(tick, 1000);
+      }
+
+      function renderTerminalStream() {
+        const logBox = document.getElementById("terminal-logs-view");
+        if (!logBox) return;
+        logBox.innerHTML = "";
+        const lines = [
+          `<p class="text-slate-500 m-0 leading-relaxed">> systemctl status technow-haas-api</p>`,
+          `<p class="text-blue-400 m-0 leading-relaxed">> Conexão estabelecida com banco de dados MySQL.</p>`,
+          `<p class="text-blue-400 m-0 leading-relaxed">> Catálogo sincronizado via /api/catalogo.</p>`,
+          `<p class="text-amber-400 m-0 leading-relaxed">> [LOG] ${devices.length} equipamentos mapeados no cluster central.</p>`,
+          `<p class="text-emerald-400 m-0 leading-relaxed">> Pronto para receber propostas criptografadas em lote...</p>`
+        ];
+        let i = 0;
+        function next() {
+          if (i < lines.length) { logBox.innerHTML += lines[i++]; logBox.scrollTop = logBox.scrollHeight; setTimeout(next, 350); }
+        }
+        next();
+      }
+
+
+
+      // =============================================
+      // CATÁLOGO
+      // =============================================
+      function setCategoryTab(tab) {
+        activeCategoryTab = tab;
+        ["todos","notebook","desktop","server"].forEach(t => {
+          const btn = document.getElementById(`tab-${t}`);
+          if (!btn) return;
+          btn.className = t === tab
+            ? "px-4 py-2 text-xs font-bold rounded-xl transition-all cursor-pointer bg-blue-600 text-white shadow-sm"
+            : "px-4 py-2 text-xs font-bold rounded-xl transition-all cursor-pointer hover:bg-slate-150 hover:text-slate-900 bg-white border border-slate-200 text-slate-600";
+        });
+        renderCatalog();
+      }
+
+      function getStockBadge(status, stock) {
+        if (stock === 0 || status === "indisponivel") {
+          return `<span class="bg-rose-50 text-rose-700 text-[10px] font-bold font-mono px-2.5 py-1 rounded-full flex items-center border border-rose-100 uppercase tracking-wider"><span class="w-1.5 h-1.5 rounded-full bg-rose-500 mr-1.5"></span>Indisponível</span>`;
+        }
+        if (stock <= 2 || status === "pouco_estoque") {
+          return `<span class="bg-amber-50 text-amber-700 text-[10px] font-bold font-mono px-2.5 py-1 rounded-full flex items-center border border-amber-100 uppercase tracking-wider"><span class="w-1.5 h-1.5 rounded-full bg-amber-500 mr-1.5 animate-pulse"></span>Pouco Estoque</span>`;
+        }
+        return `<span class="bg-emerald-50 text-emerald-700 text-[10px] font-bold font-mono px-2.5 py-1 rounded-full flex items-center border border-emerald-100 uppercase tracking-wider"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1.5"></span>Disponível (${stock} un.)</span>`;
+      }
+
+      function selectDevice(id) {
+        const item = devices.find(d => d.id === id);
+        if (!item) return;
+        if (item.stock === 0) {
+          showToastMessage(`O equipamento "${item.name}" não possui estoque disponível.`, "error");
+          return;
+        }
+        selectedDeviceId = id;
+        const inputQty = document.getElementById("input-quantidade");
+        if (inputQty) {
+          const val = parseInt(inputQty.value) || 1;
+          if (val > item.stock) inputQty.value = item.stock;
+        }
+        renderCatalog();
+        renderSelectedSummary();
+        recalculateTotals();
+        scrollToSection("register-section");
+      }
+
+      function handleClearSelection() {
+        selectedDeviceId = null;
+        renderCatalog();
+        renderSelectedSummary();
+        recalculateTotals();
+      }
+
+      function handleFiltersChange() { renderCatalog(); }
+
+      function renderCatalog() {
+        const grid = document.getElementById("catalog-devices-grid");
+        const searchQuery = document.getElementById("catalog-search-input").value.toLowerCase().trim();
+        const stockStatus = document.getElementById("catalog-status-select").value;
+        const resetBtn = document.getElementById("clear-selection-filter-btn");
+        if (!grid) return;
+        grid.innerHTML = "";
+
+        if (selectedDeviceId !== null) {
+          resetBtn.classList.remove("hidden");
+          const sel = devices.find(d => d.id === selectedDeviceId);
+          document.getElementById("clear-selection-btn-text").innerText = `Limpar do foco (${sel ? sel.name.split(" ")[0] : ""})`;
+        } else {
+          resetBtn.classList.add("hidden");
+        }
+
+        const filtered = devices.filter(device => {
+          const matchesQuery = searchQuery === "" ||
+            device.name.toLowerCase().includes(searchQuery) ||
+            device.description.toLowerCase().includes(searchQuery) ||
+            (device.specs && device.specs.toLowerCase().includes(searchQuery));
+          const matchesCategory = activeCategoryTab === "todos" || device.type === activeCategoryTab;
+          let matchesStock = true;
+          if (stockStatus === "disponivel")     matchesStock = device.stock > 2;
+          else if (stockStatus === "pouco_estoque") matchesStock = device.stock > 0 && device.stock <= 2;
+          else if (stockStatus === "indisponivel")  matchesStock = device.stock === 0;
+          return matchesQuery && matchesCategory && matchesStock;
+        });
+
+        if (filtered.length === 0) {
+          grid.innerHTML = `<div class="col-span-full py-16 text-center text-slate-500"><i data-lucide="info" class="w-12 h-12 mx-auto text-slate-400 mb-3 block"></i><p class="text-sm font-semibold">Nenhum hardware atende aos filtros atuais.</p><p class="text-xs text-slate-400 mt-1">Busque outros termos ou redefina os filtros das categorias.</p></div>`;
+          lucide.createIcons();
+          return;
+        }
+
+        filtered.forEach(device => {
+          const isSelected = device.id === selectedDeviceId;
+          const imageSrc = device.image;
+          let iconName = "laptop";
+          if (device.type === "desktop") iconName = "monitor";
+          if (device.type === "server")  iconName = "server";
+
+          const card = document.createElement("div");
+          card.id = `device-card-${device.id}`;
+          card.className = `bg-[#fafafa] border-2 rounded-3xl overflow-hidden transition-all duration-300 transform flex flex-col justify-between ${isSelected ? "border-blue-600 ring-2 ring-blue-600/25 bg-blue-50/10 scale-[1.01] shadow-lg" : "border-slate-100 hover:border-slate-300 hover:shadow-md bg-white"}`;
+          card.innerHTML = `
+            <div>
+              <div class="relative w-full h-48 bg-slate-950 overflow-hidden flex items-center justify-center select-none">
+                <img src="${imageSrc}" alt="${device.name}" class="w-full h-full object-cover opacity-85 hover:scale-105 duration-300" referrerPolicy="no-referrer" />
+                <div class="absolute top-3 left-3 bg-[#020617]/85 backdrop-blur-md px-2.5 py-1 rounded-lg border border-slate-800 text-[9px] font-mono font-bold text-blue-400 uppercase tracking-widest flex items-center space-x-1">
+                  <i data-lucide="${iconName}" class="w-3.5 h-3.5 text-blue-400"></i><span>${device.type}</span>
+                </div>
+                <div class="absolute top-3 right-3">${getStockBadge(device.status, device.stock)}</div>
+              </div>
+              <div class="p-6 space-y-4">
+                <div class="space-y-1">
+                  <h4 class="font-display font-black text-lg text-slate-950 leading-tight">${device.name}</h4>
+                  <p class="text-[11px] text-slate-500 leading-relaxed font-light">${device.description}</p>
+                </div>
+                <div class="bg-slate-50/70 hover:bg-slate-100/70 border border-slate-200/60 rounded-2xl p-4 text-xs text-left cursor-text select-text transition-colors spec-text-block">
+                  <div class="text-slate-700 leading-relaxed font-sans break-words whitespace-pre-wrap selection:bg-blue-600/30 font-medium">${device.specs}</div>
+                </div>
+              </div>
+            </div>
+            <div class="p-6 pt-0 border-t border-slate-100/50 flex items-center justify-between mt-auto bg-slate-50/30">
+              <div class="flex flex-col text-left py-2">
+                <span class="text-[9px] uppercase tracking-wider font-bold text-slate-400">Diária Unitária</span>
+                <div class="flex items-baseline text-slate-900 gap-1 mt-0.5">
+                  <span class="text-slate-500 font-medium text-xs">R$</span>
+                  <span class="text-2xl font-black font-display text-blue-600">${device.dailyRate.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}</span>
+                  <span class="text-[10px] text-slate-400 font-mono">/dia</span>
+                </div>
+              </div>
+              <button onclick="selectDevice(${device.id})" class="px-4 py-2.5 rounded-xl font-bold font-sans text-xs transition-all border-none cursor-pointer flex items-center space-x-1 shrink-0 ${isSelected ? "bg-rose-600 hover:bg-rose-500 text-white" : "bg-blue-600 hover:bg-blue-500 text-white shadow-sm"}">
+                <i data-lucide="${isSelected ? "x" : "check-circle"}" class="w-3.5 h-3.5 text-white"></i>
+                <span>${isSelected ? "Deselecionar" : "Reservar PC"}</span>
+              </button>
+            </div>
+          `;
+          grid.appendChild(card);
+        });
+        lucide.createIcons();
+      }
+
+      // =============================================
+      // RESUMO SELECIONADO
+      // =============================================
+      function renderSelectedSummary() {
+        const container = document.getElementById("selected-device-summary-card");
+        const actDevice = devices.find(d => d.id === selectedDeviceId);
+        if (!container) return;
+
+        if (!actDevice) {
+          container.innerHTML = `<p class="text-xs text-slate-500 italic m-0">Nenhum equipamento selecionado no catálogo.</p>`;
+          document.getElementById("console-selected-name").innerText = "Nenhum";
+          document.getElementById("console-selected-rate").innerText = "R$ 0,00";
+          document.getElementById("console-selected-total").innerText = "R$ 0,00";
+          document.getElementById("input-stock-avail-hint").innerText = "Selecione uma máquina";
+          return;
+        }
+
+        container.innerHTML = `
+          <div class="selection:bg-blue-600/35 selection:text-white">
+            <h4 class="font-display font-black text-sm text-white">${actDevice.name}</h4>
+            <p class="text-[10px] text-slate-400 font-light leading-relaxed mt-1 mb-3">${actDevice.description}</p>
+            <div class="pt-3 border-t border-slate-850 space-y-2 text-[10px] font-mono">
+              <div class="whitespace-pre-wrap leading-relaxed break-words font-sans text-slate-300">${actDevice.specs}</div>
+              <p class="border-t border-slate-850/50 pt-2 mb-0 flex items-center justify-between">
+                <span>Estoque disponível:</span>
+                <span class="text-blue-400 font-bold">${actDevice.stock} unidades</span>
+              </p>
+            </div>
+          </div>`;
+
+        document.getElementById("console-selected-name").innerText = actDevice.name.split(" ")[0] + "...";
+        document.getElementById("console-selected-rate").innerText = `R$ ${actDevice.dailyRate.toFixed(2)}`;
+        document.getElementById("input-stock-avail-hint").innerText = `máx: ${actDevice.stock} un.`;
+      }
+
+      // =============================================
+      // QUANTIDADE
+      // =============================================
+      function adjustQty(amount) {
+        const actDevice = devices.find(d => d.id === selectedDeviceId);
+        if (!actDevice) {
+          showToastMessage("Selecione primeiro um equipamento no catálogo.", "error");
+          return;
+        }
+        const input = document.getElementById("input-quantidade");
+        let current = parseInt(input.value) || 1;
+        current += amount;
+        if (current < 1) current = 1;
+        if (current > actDevice.stock) {
+          current = actDevice.stock;
+          showToastMessage(`Máximo disponível: ${actDevice.stock} unidades.`, "error");
+        }
+        input.value = current;
+        recalculateTotals();
+      }
+
+      // =============================================
+      // CÁLCULO DE TOTAIS
+      // =============================================
+      function recalculateTotals() {
+        const actDevice = devices.find(d => d.id === selectedDeviceId);
+        const invoiceRate  = document.getElementById("invoice-unit-rate");
+        const invoiceDays  = document.getElementById("invoice-duration-days");
+        const invoiceQty   = document.getElementById("invoice-qty-count");
+        const invoiceTotal = document.getElementById("invoice-total-rate");
+        const consoleTotal = document.getElementById("console-selected-total");
+        const qtyInput     = document.getElementById("input-quantidade");
+        const dateStartEl  = document.getElementById("input-data-aluguel");
+        const dateEndEl    = document.getElementById("input-data-devolucao");
+
+        let qty = parseInt(qtyInput.value) || 1;
+        if (qty < 1) qty = 1;
+
+        if (!actDevice) {
+          invoiceRate.innerText  = "R$ 0,00";
+          invoiceDays.innerText  = "1 dia";
+          invoiceQty.innerText   = `${qty} un.`;
+          invoiceTotal.innerText = "R$ 0,00";
+          if (consoleTotal) consoleTotal.innerText = "R$ 0,00";
+          return;
+        }
+
+        if (qty > actDevice.stock) { qty = actDevice.stock; qtyInput.value = qty; }
+
+        invoiceRate.innerText = `R$ ${actDevice.dailyRate.toFixed(2)}`;
+        invoiceQty.innerText  = `${qty} un.`;
+
+        let durationDays = 1;
+        if (dateStartEl.value && dateEndEl.value) {
+          const diff = new Date(dateEndEl.value) - new Date(dateStartEl.value);
+          const days = Math.ceil(diff / 86400000);
+          if (!isNaN(days) && days > 0) durationDays = days;
+        }
+
+        invoiceDays.innerText = `${durationDays} ${durationDays === 1 ? "dia" : "dias"}`;
+        const subtotal = actDevice.dailyRate * qty * durationDays;
+        const fmt = `R$ ${subtotal.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        invoiceTotal.innerText = fmt;
+        if (consoleTotal) consoleTotal.innerText = fmt;
+      }
+
+      // =============================================
+      // TOASTS
+      // =============================================
+      function showToastMessage(msg, type = "success") {
+        const boxId   = type === "success" ? "visual-success-toast" : "visual-error-toast";
+        const otherId = type === "success" ? "visual-error-toast"   : "visual-success-toast";
+        const other   = document.getElementById(otherId);
+        other.classList.add("hidden", "opacity-0", "-translate-y-4");
+        const box = document.getElementById(boxId);
+        if (type === "error") document.getElementById("error-toast-message").innerText = msg;
+        box.classList.remove("hidden");
+        setTimeout(() => box.classList.remove("opacity-0", "-translate-y-4"), 10);
+        setTimeout(() => hideToast(type), 8000);
+      }
+      function hideToast(type) {
+        const box = document.getElementById(type === "success" ? "visual-success-toast" : "visual-error-toast");
+        if (box) { box.classList.add("opacity-0", "-translate-y-4"); setTimeout(() => box.classList.add("hidden"), 300); }
+      }
+
+      // =============================================
+      // MÁSCARAS
+      // =============================================
+      function maskCPF(elem) {
+        let c = elem.value.replace(/\D/g,"").slice(0,11);
+        if (c.length > 9)      c = c.replace(/^(\d{3})(\d{3})(\d{3})(\d{1,2})$/, "$1.$2.$3-$4");
+        else if (c.length > 6) c = c.replace(/^(\d{3})(\d{3})(\d{1,3})$/, "$1.$2.$3");
+        else if (c.length > 3) c = c.replace(/^(\d{3})(\d{1,3})$/, "$1.$2");
+        elem.value = c;
+      }
+      function maskTelefone(elem) {
+        let c = elem.value.replace(/\D/g,"").slice(0,11);
+        if (c.length > 10)     c = c.replace(/^(\d{2})(\d{5})(\d{4})$/, "($1) $2-$3");
+        else if (c.length > 6) c = c.replace(/^(\d{2})(\d{4})(\d{1,4})$/, "($1) $2-$3");
+        else if (c.length > 2) c = c.replace(/^(\d{2})(\d{1,4})$/, "($1) $2");
+        elem.value = c;
+      }
+
+      // =============================================
+      // ENVIO DO FORMULÁRIO → POST /cadastrar
+      // =============================================
+      function handleFormSubmission(event) {
+        event.preventDefault();
+
+        const nome     = document.getElementById("input-nome").value.trim();
+        const cpf      = document.getElementById("input-cpf").value;
+        const phone    = document.getElementById("input-telefone").value;
+        const email    = document.getElementById("input-email").value.trim();
+        const address  = document.getElementById("input-endereco").value.trim();
+        const dateStart= document.getElementById("input-data-aluguel").value;
+        const dateDev  = document.getElementById("input-data-devolucao").value;
+        const qty      = parseInt(document.getElementById("input-quantidade").value) || 1;
+
+        // Limpa erros anteriores
+        ["nome","cpf","telefone","email","endereco","data-aluguel","data-devolucao","quantidade"].forEach(e => {
+          const el = document.getElementById(`error-${e}`);
+          if (el) el.classList.add("hidden");
+        });
+
+        if (selectedDeviceId === null) {
+          showToastMessage("Selecione uma máquina no catálogo antes de continuar.", "error");
+          return;
+        }
+
+        const selectedDeviceProps = devices.find(d => d.id === selectedDeviceId);
+        let hasErrors = false;
+
+        if (nome.length < 3) { document.getElementById("error-nome").classList.remove("hidden"); hasErrors = true; }
+        if (cpf.replace(/\D/g,"").length !== 11) { document.getElementById("error-cpf").classList.remove("hidden"); hasErrors = true; }
+        if (phone.replace(/\D/g,"").length < 10) { document.getElementById("error-telefone").classList.remove("hidden"); hasErrors = true; }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { document.getElementById("error-email").classList.remove("hidden"); hasErrors = true; }
+        if (address.length < 8) { document.getElementById("error-endereco").classList.remove("hidden"); hasErrors = true; }
+
+        const today = new Date(); today.setHours(0,0,0,0);
+        if (!dateStart) { document.getElementById("error-data-aluguel").classList.remove("hidden"); hasErrors = true; }
+        else { const s = new Date(dateStart); s.setHours(0,0,0,0); if (s < today) { document.getElementById("error-data-aluguel").classList.remove("hidden"); hasErrors = true; } }
+
+        if (!dateDev) { document.getElementById("error-data-devolucao").classList.remove("hidden"); hasErrors = true; }
+        else if (dateStart && new Date(dateDev) <= new Date(dateStart)) { document.getElementById("error-data-devolucao").classList.remove("hidden"); hasErrors = true; }
+
+        if (qty < 1 || (selectedDeviceProps && qty > selectedDeviceProps.stock)) { document.getElementById("error-quantidade").classList.remove("hidden"); hasErrors = true; }
+
+        if (hasErrors) { showToastMessage("Verifique os campos marcados em vermelho.", "error"); return; }
+
+        const submitBtn = document.getElementById("submit-form-button");
+        submitBtn.setAttribute("disabled", "true");
+        submitBtn.innerText = "Processando...";
+
+        // Monta o form-data com equipamentoId = id_equipamento (inteiro do banco)
+        const params = new URLSearchParams();
+        params.append("nome",           nome);
+        params.append("cpf",            cpf.replace(/\D/g, "")); // apenas dígitos
+        params.append("telefone",       phone.replace(/\D/g, "")); // apenas dígitos
+        params.append("email",          email);
+        params.append("endereco",       address);
+        params.append("equipamentoId",  String(selectedDeviceId)); // INTEGER do banco
+        params.append("quantidade",     String(qty));
+        params.append("dataAluguel",    dateStart);
+        params.append("dataDevolucao",  dateDev);
+
+        fetch("/cadastrar", {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: params
+        })
+        .then(async response => {
+          submitBtn.removeAttribute("disabled");
+          submitBtn.innerHTML = `<i data-lucide="check-square" class="w-4 h-4 text-white"></i><span>Confirmar Solicitação e Enviar do Contrato</span>`;
+          lucide.createIcons();
+
+          const data = await response.json().catch(() => ({}));
+
+          if (response.ok && data.sucesso) {
+            showToastMessage("Locação registrada com sucesso!", "success");
+            event.target.reset();
+            handleClearSelection();
+            // Recarrega catálogo para refletir novo estoque
+            await loadDatabase();
+            renderCatalog();
+                renderTerminalStream();
+          } else {
+            showToastMessage(data.mensagem || "Erro ao processar a solicitação.", "error");
+          }
+        })
+        .catch(() => {
+          submitBtn.removeAttribute("disabled");
+          submitBtn.innerHTML = `<i data-lucide="check-square" class="w-4 h-4 text-white"></i><span>Confirmar Solicitação e Enviar do Contrato</span>`;
+          lucide.createIcons();
+          showToastMessage("Erro de conexão com o servidor.", "error");
+        });
+      }
+
+      // =============================================
+      // =============================================
+      // BOOTSTRAP
+      // =============================================
+      window.onload = async function() {
+        await loadDatabase();
+        startLiveUTCClock();
+        renderCatalog();
+        renderSelectedSummary();
+        recalculateTotals();
+        renderTerminalStream();
+        lucide.createIcons();
+      };
+    </script>
+  </body>
+</html>

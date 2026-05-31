@@ -1,0 +1,1898 @@
+<!doctype html>
+<html lang="pt-BR" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TechNow | Painel Administrativo de Locação</title>
+    <!-- Importing Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS Play CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            colors: {
+              neutral: {
+                DEFAULT: '#64748b',
+                50: '#f8fafc',
+                100: 'var(--text-primary)',
+                200: 'var(--text-secondary)',
+                300: 'var(--text-secondary)',
+                400: 'var(--text-muted)',
+                500: '#64748b',
+                600: '#475569',
+                700: 'var(--border-hover)',
+                800: 'var(--border-main)',
+                900: 'var(--bg-card)',
+                950: 'var(--bg-app)',
+              },
+              cyan: {
+                400: '#3b82f6',
+                500: '#2563eb',
+                800: 'rgba(37, 99, 235, 0.3)',
+                900: 'rgba(37, 99, 235, 0.2)',
+                950: 'rgba(37, 99, 235, 0.15)',
+              }
+            },
+            fontFamily: {
+              sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+              mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+            }
+          }
+        }
+      }
+    </script>
+    <style>
+      /* Theme Variables Configuration */
+      :root {
+        /* Mode Light Preferences */
+        --bg-app: #f1f5f9;         /* Content Area Bg: soft slate gray */
+        --bg-card: #ffffff;        /* Cards and Modals Bg: pure white */
+        --border-main: #cbd5e1;    /* Muted border lines */
+        --border-hover: #94a3b8;   /* Hover states border */
+        --text-primary: #0f172a;   /* Clear titles, high contrast slate */
+        --text-secondary: #334155; /* Normal and label text slate */
+        --text-muted: #64748b;     /* Muted subtitles/legends */
+        
+        --bg-header: #f8fafc;
+        --bg-hover: #f1f5f9;
+      }
+
+      .dark {
+        /* Mode Dark Preferences */
+        --bg-app: #0f1117;         /* Cosmic slate dark background */
+        --bg-card: #1e293b;        /* Original dark card background */
+        --border-main: #1e293b;    /* Slate border/lines dark */
+        --border-hover: #334155;   /* Active border slate */
+        --text-primary: #f1f5f9;   /* Clear headers */
+        --text-secondary: #cbd5e1; /* Mid bright paragraph content */
+        --text-muted: #94a3b8;     /* Inactive elements */
+        
+        --bg-header: #161b22;
+        --bg-hover: #2d3748;
+      }
+
+      /* Base style resets and overrides to match standard mockup layout */
+      body {
+        background-color: var(--bg-app) !important;
+        color: var(--text-primary) !important;
+        transition: background-color 0.2s ease, color 0.2s ease;
+      }
+
+      /* Sidebar Custom overrides matching mockup #090A0F - Always Dark */
+      aside, .custom-sidebar {
+        background-color: #090A0F !important;
+        border-right: 1px solid #1E293B !important;
+      }
+
+      /* Sidebar neutral color bypass - forces boxes inside sidebar to stay dark */
+      aside .bg-neutral-900\/40 {
+        background-color: rgba(30, 41, 59, 0.4) !important;
+      }
+      aside .border-neutral-800\/60 {
+        border-color: rgba(30, 41, 59, 0.6) !important;
+      }
+      aside .text-neutral-400 {
+        color: #94a3b8 !important;
+      }
+
+      /* Header and main selector bypass elements dynamic */
+      main {
+        background-color: var(--bg-app) !important;
+        color: var(--text-primary) !important;
+        transition: background-color 0.2s ease, color 0.2s ease;
+      }
+
+      header {
+        background-color: var(--bg-card) !important;
+        border-color: var(--border-main) !important;
+        transition: background-color 0.2s ease, border-color 0.15s ease;
+      }
+
+      /* Dynamic handling of specific text-white items for light theme compatibility */
+      .light .text-white {
+        color: var(--text-primary) !important;
+      }
+      .light .text-neutral-100 {
+        color: var(--text-primary) !important;
+      }
+      .light .text-neutral-200 {
+        color: var(--text-secondary) !important;
+      }
+
+      /* Excluded elements inside active colorful blocks that must always be white */
+      .light .bg-blue-600 .text-white,
+      .light .bg-blue-600 .text-neutral-100,
+      .light .bg-cyan-500 .text-white,
+      .light .bg-cyan-500 .text-neutral-100,
+      .light .bg-emerald-500 .text-white,
+      .light .bg-emerald-500 .text-neutral-100,
+      .light .bg-red-500 .text-white,
+      .light .bg-sky-400 .text-white,
+      .light .bg-amber-500 .text-white,
+      .light button .text-white,
+      .light button.text-white,
+      .light button .text-neutral-100,
+      .light button.text-neutral-100,
+      .light select .text-white,
+      .light select .text-neutral-100,
+      .light option .text-white,
+      .light option .text-neutral-100,
+      .light aside .text-white,
+      .light aside .text-neutral-100,
+      .light .custom-sidebar .text-white,
+      .light .custom-sidebar .text-neutral-100 {
+        color: #ffffff !important;
+      }
+
+      /* Tables and cards matching table header style #161B22 and lines */
+      tr.hover\:bg-neutral-800\/15:hover, 
+      tr.hover\:bg-neutral-800\/10:hover, 
+      .hover\:bg-neutral-800\/10:hover {
+        background-color: var(--bg-hover) !important;
+      }
+
+      thead, tr.bg-neutral-900\/30 {
+        background-color: var(--bg-header) !important;
+      }
+
+      /* Scrollbar configuration for elegant dark feel */
+      ::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+      }
+      ::-webkit-scrollbar-track {
+        background: var(--bg-app);
+      }
+      ::-webkit-scrollbar-thumb {
+        background: var(--border-hover);
+        border-radius: 4px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: var(--text-muted);
+      }
+    </style>
+
+    <!-- Lucide Icons CDN for Vanilla JS styling -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+  </head>
+  <body class="min-h-screen bg-neutral-950 text-neutral-100 antialiased selection:bg-blue-600 selection:text-white font-sans">
+
+    <!-- LOGIN SCREEN ROOT CONTAINER -->
+    <div id="login-container" class="min-h-screen w-full flex items-center justify-center p-4 bg-[#090A0F] relative overflow-hidden hidden">
+      <!-- Decorative ambient gradient background -->
+      <div class="absolute top-[-20%] left-[-20%] h-[600px] w-[600px] rounded-full bg-blue-600/10 blur-[120px]"></div>
+      <div class="absolute bottom-[-20%] right-[-20%] h-[600px] w-[600px] rounded-full bg-indigo-500/10 blur-[120px]"></div>
+
+      <div class="w-full max-w-md rounded-2xl p-8 md:p-10 border border-neutral-800 bg-neutral-900/60 backdrop-blur-md shadow-2xl relative z-10 transition duration-300 hover:border-neutral-700/55">
+
+
+        <!-- Branding Header -->
+        <div class="flex flex-col items-center text-center mb-8">
+          <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-600 shadow-lg shadow-blue-600/10 mb-4 overflow-hidden shrink-0">
+            <!-- Dynamic Image with Fallback option -->
+            <img 
+              id="login-logo-img"
+              src="/src/assets/images/technow_logo_1780170511433.png" 
+              alt="TechNow" 
+              class="w-full h-full object-cover"
+              referrerpolicy="no-referrer"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+            />
+            <div class="hidden h-full w-full items-center justify-center bg-gradient-to-tr from-blue-600 to-indigo-600 text-white font-bold text-lg">
+              TN
+            </div>
+          </div>
+          <h2 class="text-xl font-extrabold tracking-tight text-neutral-100">TechNow</h2>
+          <span class="text-xs font-semibold text-neutral-400 mt-1 uppercase tracking-wider">Painel Administrativo</span>
+        </div>
+
+        <!-- Form Block -->
+        <form id="login-form" class="space-y-5">
+          <div>
+            <label class="block text-xs font-bold text-neutral-400 uppercase tracking-wider mb-2">E-mail de Acesso</label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-neutral-500">
+                <i data-lucide="user" class="h-4 w-4"></i>
+              </span>
+              <input 
+                id="login-email" 
+                type="email" 
+                required 
+                placeholder="admin@rental.com" 
+                value="admin@rental.com"
+                class="w-full rounded-lg border border-neutral-800 bg-neutral-950/60 pl-10 pr-4 py-2.5 text-sm text-white placeholder-neutral-600 focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-neutral-400 uppercase tracking-wider mb-2">Senha d'Instalação</label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-neutral-500">
+                <i data-lucide="lock" class="h-4 w-4"></i>
+              </span>
+              <input 
+                id="login-password" 
+                type="password" 
+                required 
+                placeholder="••••••••" 
+                value="admin123"
+                class="w-full rounded-lg border border-neutral-800 bg-neutral-950/60 pl-10 pr-10 py-2.5 text-sm text-white placeholder-neutral-600 focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600"
+              />
+              <button type="button" id="toggle-password-btn" class="absolute inset-y-0 right-0 flex items-center pr-3 text-neutral-500 hover:text-white cursor-pointer">
+                <i id="password-eye-icon" data-lucide="eye" class="h-4 w-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Alert area -->
+          <div id="login-error-alert" class="hidden rounded-lg bg-red-500/10 border border-red-500/20 p-3 flex items-start gap-2.5">
+            <i data-lucide="alert-circle" class="h-4 w-4 text-red-400 shrink-0 mt-0.5"></i>
+            <span class="text-xs text-red-300 font-medium">E-mail ou senha inválidos. Utilize as credenciais padrão já preenchidas.</span>
+          </div>
+
+          <button type="submit" class="w-full rounded-lg bg-blue-600 py-3 text-sm font-semibold text-white shadow-lg transition hover:bg-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-neutral-900 cursor-pointer">
+            Entrar no Sistema
+          </button>
+        </form>
+
+        <div class="mt-6 border-t border-neutral-800/80 pt-4 flex items-start gap-2.5 text-neutral-500">
+          <i data-lucide="info" class="h-4 w-4 text-blue-500 shrink-0 mt-0.5"></i>
+          <p class="text-[10px] leading-normal font-medium">
+            Protótipo Administrativo TechNow. Digite qualquer e-mail e dados locais para explorar ferramentas robustas de locações corporativas offline.
+          </p>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- FULL SYSTEM DASHBOARD MAIN WRAPPER CONTAINER -->
+    <div id="app-container" class="min-h-screen flex bg-neutral-950 hidden">
+      
+      <!-- SIDEBAR COMPONENT -->
+      <aside class="fixed inset-y-0 left-0 z-20 flex w-64 flex-col border-r border-[#1E293B] bg-[#090A0F] px-5 py-6 font-sans">
+        <!-- Brand Header Section -->
+        <div class="flex items-center gap-3 px-2 py-3 mb-4">
+          <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-600 shadow-sm overflow-hidden shrink-0">
+            <img 
+              id="sidebar-logo-img"
+              src="/src/assets/images/technow_logo_1780170511433.png" 
+              alt="TechNow Logo" 
+              class="w-full h-full object-cover"
+              referrerpolicy="no-referrer"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+            />
+            <div class="hidden h-full w-full items-center justify-center bg-gradient-to-tr from-blue-600 to-indigo-600 text-white font-bold text-xs">
+              TN
+            </div>
+          </div>
+          <div>
+            <h1 class="text-lg font-bold tracking-tight text-white leading-tight">TechNow</h1>
+            <span class="text-[10px] font-semibold text-[#94A3B8] uppercase tracking-wider">Painel Admin</span>
+          </div>
+        </div>
+
+        <!-- Navigation Menu Tabs -->
+        <nav class="mt-6 flex-1 space-y-1">
+          <button data-tab="dashboard" class="sidebar-tab-btn flex w-full items-center justify-between rounded-lg px-4 py-3 text-sm font-semibold transition cursor-pointer">
+            <div class="flex items-center space-x-3">
+              <i data-lucide="layout-dashboard" class="h-4 w-4 shrink-0"></i>
+              <span>Painel Geral</span>
+            </div>
+            <span class="text-[10px] font-bold bg-[#1E293B]/40 px-2 py-0.5 rounded-md text-[#64748B]">Métricas</span>
+          </button>
+
+          <button data-tab="clientes" class="sidebar-tab-btn flex w-full items-center justify-between rounded-lg px-4 py-3 text-sm font-semibold transition cursor-pointer">
+            <div class="flex items-center space-x-3">
+              <i data-lucide="users" class="h-4 w-4 shrink-0"></i>
+              <span>Clientes</span>
+            </div>
+            <span id="sidebar-count-clientes" class="text-[10px] font-bold bg-[#1E293B]/60 px-2 py-0.5 rounded-md text-white font-mono">0</span>
+          </button>
+
+          <button data-tab="equipamentos" class="sidebar-tab-btn flex w-full items-center justify-between rounded-lg px-4 py-3 text-sm font-semibold transition cursor-pointer">
+            <div class="flex items-center space-x-3">
+              <i data-lucide="cpu" class="h-4 w-4 shrink-0"></i>
+              <span>Equipamentos</span>
+            </div>
+            <span id="sidebar-count-equipamentos" class="text-[10px] font-bold bg-[#1E293B]/60 px-2 py-0.5 rounded-md text-white font-mono">0</span>
+          </button>
+
+          <button data-tab="alugueis" class="sidebar-tab-btn flex w-full items-center justify-between rounded-lg px-4 py-3 text-sm font-semibold transition cursor-pointer">
+            <div class="flex items-center space-x-3">
+              <i data-lucide="file-text" class="h-4 w-4 shrink-0"></i>
+              <span>Aluguéis</span>
+            </div>
+            <span id="sidebar-count-alugueis" class="text-[10px] font-bold bg-[#1E293B]/60 px-2 py-0.5 rounded-md text-white font-mono">0</span>
+          </button>
+        </nav>
+
+        <!-- Footer Profile and Logout -->
+        <div class="mt-auto pt-6 border-t border-[#1E293B]">
+          <div class="flex items-center justify-between p-2 bg-[#1E293B]/50 rounded-lg mb-4">
+            <div class="flex items-center space-x-3 min-w-0">
+              <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-blue-500 to-indigo-500 shrink-0 flex items-center justify-center font-bold text-xs text-white">AM</div>
+              <div class="min-w-0">
+                <p class="text-xs font-semibold text-white truncate">Admin Master</p>
+                <p class="text-[10px] text-[#64748B] truncate">admin@rental.com</p>
+              </div>
+            </div>
+            <button id="logout-btn" class="p-1.5 text-[#94A3B8] hover:text-red-400 hover:bg-[#1E293B]/80 rounded-md transition-colors cursor-pointer" title="Sair do Painel">
+              <i data-lucide="log-out" class="h-3.5 w-3.5"></i>
+            </button>
+          </div>
+
+          <div class="rounded-lg bg-neutral-900/40 p-3 border border-neutral-800/60 text-xs text-[#64748B] flex flex-col gap-1.5 font-mono">
+            <div class="flex justify-between items-center text-[10px]">
+              <span>SISTEMA:</span>
+              <span class="text-white font-bold uppercase tracking-wider text-[9px] bg-blue-600/20 text-blue-400 border border-blue-500/10 rounded px-1.5 py-0.5">ONLINE</span>
+            </div>
+            <div class="flex justify-between items-center text-[10px]">
+              <span>AMB:</span>
+              <span class="text-[#94A3B8] font-bold">VITE + VANILLA ESP</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+
+      <!-- MAIN CONTENT SCREEN BLOCK -->
+      <main class="pl-64 min-h-screen w-full flex flex-col bg-neutral-950">
+        
+        <!-- HEADER COMPONENT -->
+        <header class="h-16 border-b border-neutral-800 bg-neutral-900 px-8 flex items-center justify-between sticky top-0 z-10 backdrop-blur-md bg-opacity-90">
+          <h2 id="header-view-title" class="text-base font-semibold text-neutral-100 tracking-tight">Painel Geral</h2>
+          
+          <div class="flex items-center space-x-4">
+            <!-- Theme Changer button -->
+            <button id="app-theme-toggle" class="flex h-8 w-8 items-center justify-center rounded-lg bg-[#1E293B]/50 border border-neutral-800 text-neutral-400 hover:text-blue-500 hover:border-neutral-700 transition-colors cursor-pointer" title="Modo Visual">
+              <i data-lucide="sun" class="h-4 w-4 block dark:hidden"></i>
+              <i data-lucide="moon" class="h-4 w-4 hidden dark:block"></i>
+            </button>
+
+            <span class="text-[11px] bg-neutral-900 text-neutral-400 border border-neutral-800 rounded-full px-3 py-1 font-mono">
+              Filtro Ativo: Geral
+            </span>
+            <div class="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" title="Sincronizado Localmente"></div>
+          </div>
+        </header>
+
+        <!-- VIEW SPECIFIC INJECTED CONTAINERS -->
+        <div class="mx-auto w-full max-w-7xl px-8 py-8 flex-1">
+          
+          <!-- VIEW 1: DASHBOARD PANEL -->
+          <div id="view-dashboard" class="space-y-8 font-sans view-section hidden">
+            <div>
+              <h2 class="text-2xl font-bold tracking-tight text-white">Dashboard Geral</h2>
+              <p class="mt-1 text-sm text-neutral-400">Visão geral do sistema de locação e métricas de desempenho.</p>
+            </div>
+
+            <!-- KPI counter list -->
+            <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              <!-- KPI Card 1 -->
+              <div class="relative overflow-hidden rounded-xl border border-neutral-800 bg-neutral-900/50 p-6 shadow-md transition-all hover:border-neutral-700">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <p class="text-xs font-semibold uppercase tracking-wider text-neutral-400">Total de Clientes</p>
+                    <p id="kpi-total-clientes" class="mt-2 text-4xl font-extrabold tracking-tight text-white">0</p>
+                  </div>
+                  <div class="flex h-12 w-12 items-center justify-center rounded-lg bg-gradient-to-br from-cyan-500 to-blue-500 text-neutral-900 font-bold shrink-0">
+                    <i data-lucide="users" class="h-6 w-6 stroke-[2]"></i>
+                  </div>
+                </div>
+                <p class="mt-4 text-xs text-neutral-500 font-medium">Clientes cadastrados e adimplentes</p>
+              </div>
+
+              <!-- KPI Card 2 -->
+              <div class="relative overflow-hidden rounded-xl border border-neutral-800 bg-neutral-900/50 p-6 shadow-md transition-all hover:border-neutral-700">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <p class="text-xs font-semibold uppercase tracking-wider text-neutral-400">Total de Equipamentos</p>
+                    <p id="kpi-total-equipamentos" class="mt-2 text-4xl font-extrabold tracking-tight text-white">0</p>
+                  </div>
+                  <div class="flex h-12 w-12 items-center justify-center rounded-lg bg-gradient-to-br from-emerald-500 to-teal-500 text-neutral-900 font-bold shrink-0">
+                    <i data-lucide="cpu" class="h-6 w-6 stroke-[2]"></i>
+                  </div>
+                </div>
+                <p id="kpi-hardware-sub" class="mt-4 text-xs text-neutral-500 font-medium">0 especificações de hardware</p>
+              </div>
+
+              <!-- KPI Card 3 -->
+              <div class="relative overflow-hidden rounded-xl border border-neutral-800 bg-neutral-900/50 p-6 shadow-md transition-all hover:border-neutral-700">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <p class="text-xs font-semibold uppercase tracking-wider text-neutral-400">Total de Aluguéis</p>
+                    <p id="kpi-total-alugueis" class="mt-2 text-4xl font-extrabold tracking-tight text-white">0</p>
+                  </div>
+                  <div class="flex h-12 w-12 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 to-purple-500 text-neutral-900 font-bold shrink-0">
+                    <i data-lucide="file-text" class="h-6 w-6 stroke-[2]"></i>
+                  </div>
+                </div>
+                <p id="kpi-rents-sub" class="mt-4 text-xs text-neutral-500 font-medium">0 contratos ativos atualmente</p>
+              </div>
+            </div>
+
+            <!-- Financial metrics and Status bars info -->
+            <div class="grid gap-6 lg:grid-cols-3">
+              <!-- Financial highlight card -->
+              <div class="rounded-xl border border-neutral-800 bg-neutral-900/50 p-6 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-neutral-400">Faturamento Previsto</span>
+                    <span class="flex items-center gap-1 text-xs font-medium text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full">
+                      <i data-lucide="trending-up" class="h-3 w-3"></i>
+                      <span>+12%</span>
+                    </span>
+                  </div>
+                  <p id="kpi-faturamento-total" class="mt-4 text-3xl font-extrabold text-white">R$ 0,00</p>
+                  <p class="mt-2 text-xs text-neutral-500 leading-relaxed">
+                    Soma total de faturamento dos contratos cadastrados em curso e já concluídos.
+                  </p>
+                </div>
+                <div class="mt-6 border-t border-neutral-800 pt-4 flex items-center justify-between text-xs text-neutral-400">
+                  <span>Ticket Médio por Aluguel</span>
+                  <span id="kpi-ticket-medio" class="font-mono font-bold text-white">R$ 0,00</span>
+                </div>
+              </div>
+
+              <!-- Contract Status breakdown bar display -->
+              <div class="rounded-xl border border-neutral-800 bg-neutral-900/50 p-6 lg:col-span-2">
+                <h3 class="text-sm font-semibold uppercase tracking-wider text-neutral-400">Status dos Contratos</h3>
+                
+                <div class="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
+                  <!-- State active box 1 -->
+                  <div class="rounded-lg bg-neutral-900 p-4 border border-neutral-800">
+                    <span class="text-[10px] uppercase font-bold text-yellow-500 tracking-wider">Pendentes</span>
+                    <p id="status-count-pendente" class="mt-1.5 text-2xl font-bold text-white">0</p>
+                    <div class="mt-2 h-1 w-full bg-neutral-800 rounded-full overflow-hidden">
+                      <div id="status-bar-pendente" class="h-full bg-yellow-500" style="width: 0%"></div>
+                    </div>
+                  </div>
+
+                  <!-- State active box 2 -->
+                  <div class="rounded-lg bg-neutral-900 p-4 border border-neutral-800">
+                    <span class="text-[10px] uppercase font-bold text-sky-400 tracking-wider">Ativos</span>
+                    <p id="status-count-ativo" class="mt-1.5 text-2xl font-bold text-white">0</p>
+                    <div class="mt-2 h-1 w-full bg-neutral-800 rounded-full overflow-hidden">
+                      <div id="status-bar-ativo" class="h-full bg-sky-400" style="width: 0%"></div>
+                    </div>
+                  </div>
+
+                  <!-- State active box 3 -->
+                  <div class="rounded-lg bg-neutral-900 p-4 border border-neutral-800">
+                    <span class="text-[10px] uppercase font-bold text-emerald-400 tracking-wider">Concluídos</span>
+                    <p id="status-count-concluido" class="mt-1.5 text-2xl font-bold text-white">0</p>
+                    <div class="mt-2 h-1 w-full bg-neutral-800 rounded-full overflow-hidden">
+                      <div id="status-bar-concluido" class="h-full bg-emerald-400" style="width: 0%"></div>
+                    </div>
+                  </div>
+
+                  <!-- State active box 4 -->
+                  <div class="rounded-lg bg-neutral-900 p-4 border border-neutral-800">
+                    <span class="text-[10px] uppercase font-bold text-red-500 tracking-wider">Atrasados</span>
+                    <p id="status-count-atrasado" class="mt-1.5 text-2xl font-bold text-white">0</p>
+                    <div class="mt-2 h-1 w-full bg-neutral-800 rounded-full overflow-hidden">
+                      <div id="status-bar-atrasado" class="h-full bg-red-400" style="width: 0%"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="mt-6 flex items-center justify-between text-xs text-neutral-500 border-t border-neutral-800/80 pt-4">
+                  <span class="flex items-center gap-1.5 text-neutral-400">
+                    <i data-lucide="check-circle-2" class="h-4 w-4 text-emerald-400"></i>
+                    Taxa de Adimplência e Devolução saudável
+                  </span>
+                  <span id="kpi-adimplencia-rate" class="font-mono font-bold text-white">100%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+
+          <!-- VIEW 2: CLIENTES VIEW -->
+          <div id="view-clientes" class="space-y-6 font-sans view-section hidden">
+            <!-- View Header -->
+            <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <h2 class="text-2xl font-bold tracking-tight text-white">Gerenciamento de Clientes</h2>
+                <p class="mt-1 text-sm text-neutral-400">Cadastre, edite ou remova clientes do sistema de locação.</p>
+              </div>
+              <button id="add-cliente-btn" class="flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-neutral-900 cursor-pointer">
+                <i data-lucide="plus" class="h-4 w-4"></i>
+                <span>Novo Cliente</span>
+              </button>
+            </div>
+
+            <!-- Filter and Table Container -->
+            <div class="rounded-xl border border-neutral-800 bg-neutral-900/40 overflow-hidden">
+              <!-- Filter Bar search -->
+              <div class="flex items-center gap-3 border-b border-neutral-800 px-5 py-4">
+                <i data-lucide="search" class="h-4 w-4 text-neutral-500"></i>
+                <input 
+                  id="clientes-search" 
+                  type="text" 
+                  placeholder="Buscar por nome, email ou CPF/CNPJ..." 
+                  class="flex-1 bg-transparent text-sm text-white placeholder-neutral-500 focus:outline-none"
+                />
+              </div>
+
+              <!-- Table listing block -->
+              <div class="overflow-x-auto">
+                <table id="clientes-table" class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="border-b border-neutral-800 bg-neutral-900/30 text-xs font-semibold uppercase tracking-wider text-neutral-400">
+                      <th class="px-6 py-4">Nome</th>
+                      <th class="px-6 py-4">Documento (CPF/CNPJ)</th>
+                      <th class="px-6 py-4">Contato</th>
+                      <th class="px-6 py-4">Endereço</th>
+                      <th class="px-6 py-4 text-right">Ações</th>
+                    </tr>
+                  </thead>
+                  <tbody id="clientes-tbody" class="divide-y divide-neutral-800/60">
+                    <!-- Dynamic rendering output inside script -->
+                  </tbody>
+                </table>
+
+                <div id="clientes-empty-state" class="flex flex-col items-center justify-center py-12 px-4 text-center hidden">
+                  <i data-lucide="user" class="h-10 w-10 text-neutral-600 mb-3"></i>
+                  <p class="text-sm text-neutral-400 font-medium">Nenhum cliente encontrado</p>
+                  <p class="text-xs text-neutral-500 mt-1">Experimente alterar os termos de busca ou cadastre um novo cliente.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+
+          <!-- VIEW 3: EQUIPAMENTOS CENTER VIEW -->
+          <div id="view-equipamentos" class="space-y-6 font-sans view-section hidden">
+            <!-- View Header -->
+            <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <h2 class="text-2xl font-bold tracking-tight text-white">Centro de Equipamentos</h2>
+                <p class="mt-1 text-sm text-neutral-400">Cadastre e acompanhe o inventário de hardware de alto desempenho.</p>
+              </div>
+              <button id="add-equipamento-btn" class="flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-neutral-900 cursor-pointer">
+                <i data-lucide="plus" class="h-4 w-4"></i>
+                <span>Cadastrar Equipamento</span>
+              </button>
+            </div>
+
+            <!-- Filters & Grid wrapper -->
+            <div class="rounded-xl border border-neutral-800 bg-neutral-900/40 p-1">
+              <!-- Search spec -->
+              <div class="flex items-center gap-3 px-5 py-4 border-b border-neutral-800">
+                <i data-lucide="search" class="h-4 w-4 text-neutral-500"></i>
+                <input 
+                  id="equipamentos-search" 
+                  type="text" 
+                  placeholder="Buscar por nome do hardware, processador ou categoria..." 
+                  class="flex-1 bg-transparent text-sm text-white placeholder-neutral-500 focus:outline-none"
+                />
+              </div>
+
+              <!-- Grid cards dynamic template -->
+              <div id="equipamentos-grid" class="grid gap-6 p-6 sm:grid-cols-2 lg:grid-cols-3">
+                <!-- Dynamically populated -->
+              </div>
+
+              <div id="equipamentos-empty-state" class="flex flex-col items-center justify-center py-16 text-center px-4 hidden">
+                <i data-lucide="cpu" class="h-10 w-10 text-neutral-600 mb-3"></i>
+                <p class="text-sm text-neutral-400 font-medium">Nenhum equipamento cadastrado</p>
+                <p class="text-xs text-neutral-500 mt-1">Insira novas estações de trabalho ou notebooks de alto desempenho.</p>
+              </div>
+            </div>
+          </div>
+
+
+          <!-- VIEW 4: ALUGUEIS CONTRACT CONTRACT MANAGEMENT -->
+          <div id="view-alugueis" class="space-y-6 font-sans view-section hidden">
+            <!-- View Header -->
+            <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <h2 class="text-2xl font-bold tracking-tight text-white">Central de Aluguéis e Contratos</h2>
+                <p class="mt-1 text-sm text-neutral-400">Monitore, encabece e feche contratos de aluguel de forma rápida.</p>
+              </div>
+              <button id="add-aluguel-btn" class="flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-neutral-900 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+                <i data-lucide="plus" class="h-4 w-4"></i>
+                <span>Novo Contrato</span>
+              </button>
+            </div>
+
+            <!-- Inactive system blockage banner -->
+            <div id="aluguel-lock-banner" class="rounded-xl border border-yellow-800/40 bg-yellow-900/10 p-5 flex items-start gap-3 hidden">
+              <i data-lucide="clock" class="h-5 w-5 text-yellow-500 shrink-0 mt-0.5"></i>
+              <div>
+                <h4 class="text-sm font-bold text-yellow-500">Ação Necessária Antes de Alugar</h4>
+                <p class="text-xs text-neutral-300 mt-1">
+                  Você precisa possuir ao menos <strong>um cliente cadastrado</strong> e <strong>um equipamento cadastrado</strong> no sistema para poder elaborar um contrato de locação ativo. Use os abas correspondentes na barra lateral para adicioná-los.
+                </p>
+              </div>
+            </div>
+
+            <!-- Filter list and table container info -->
+            <div class="rounded-xl border border-neutral-800 bg-neutral-900/40 overflow-hidden">
+              <div class="flex items-center gap-3 border-b border-neutral-800 px-5 py-4">
+                <i data-lucide="search" class="h-4 w-4 text-neutral-500"></i>
+                <input 
+                  id="alugueis-search" 
+                  type="text" 
+                  placeholder="Buscar por cliente ou nome de equipamento..." 
+                  class="flex-1 bg-transparent text-sm text-white placeholder-neutral-500 focus:outline-none"
+                />
+              </div>
+
+              <!-- List table content -->
+              <div class="overflow-x-auto">
+                <table id="alugueis-table" class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="border-b border-neutral-800 bg-neutral-900/30 text-xs font-semibold uppercase tracking-wider text-neutral-400">
+                      <th class="px-6 py-4">Nº Contrato</th>
+                      <th class="px-6 py-4">Cliente / Locatário</th>
+                      <th class="px-6 py-4">Equipamento Requisitado</th>
+                      <th class="px-6 py-4">Período (Início/Fim)</th>
+                      <th class="px-6 py-4">Valor Acordado</th>
+                      <th class="px-6 py-4">Status</th>
+                      <th class="px-6 py-4 text-right">Ações</th>
+                    </tr>
+                  </thead>
+                  <tbody id="alugueis-tbody" class="divide-y divide-neutral-800/60">
+                    <!-- Loaded dynamically -->
+                  </tbody>
+                </table>
+
+                <div id="alugueis-empty-state" class="flex flex-col items-center justify-center py-12 px-4 text-center hidden">
+                  <i data-lucide="clipboard-list" class="h-10 w-10 text-neutral-600 mb-3"></i>
+                  <p class="text-sm text-neutral-400 font-medium">Nenhum contrato ativo ou agendado</p>
+                  <p class="text-xs text-neutral-500 mt-1">Gere um novo contrato de locação e acompanhe métricas de faturamento em tempo real.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </main>
+    </div>
+
+
+    <!-- MODAL 1: CLIENTES FORM MODAL -->
+    <div id="cliente-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm hidden">
+      <div class="w-full max-w-lg rounded-xl border border-neutral-800 bg-neutral-900 p-6 shadow-2xl relative">
+        <div class="flex items-center justify-between border-b border-neutral-800 pb-4">
+          <h3 id="cliente-modal-title" class="text-lg font-bold text-white flex items-center gap-2">
+            <i data-lucide="user-plus" class="h-5 w-5 text-blue-500"></i>
+            <span>Cadastrar Novo Cliente</span>
+          </h3>
+          <button type="button" class="close-modal-btn rounded-lg p-1 text-neutral-400 hover:bg-neutral-800 hover:text-white cursor-pointer">
+            <i data-lucide="x" class="h-5 w-5"></i>
+          </button>
+        </div>
+
+        <form id="cliente-form" class="mt-5 space-y-4">
+          <input type="hidden" id="edit-cliente-id" />
+          
+          <div>
+            <label class="block text-xs font-bold text-neutral-400 uppercase tracking-wider mb-1.5">Nome Completo *</label>
+            <input 
+              type="text" 
+              id="cliente-nome" 
+              required 
+              placeholder="Ex: Ana Carolina Silva" 
+              class="w-full rounded-lg border border-neutral-800 bg-neutral-950 px-3.5 py-2.5 text-sm text-white placeholder-neutral-600 focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600"
+            />
+          </div>
+
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label class="block text-xs font-bold text-neutral-400 uppercase tracking-wider mb-1.5">CPF ou CNPJ *</label>
+              <input 
+                type="text" 
+                id="cliente-documento" 
+                required 
+                placeholder="Ex: 123.456.789-00" 
+                class="w-full rounded-lg border border-neutral-800 bg-neutral-950 px-3.5 py-2.5 text-sm text-white placeholder-neutral-600 focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600"
+              />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-neutral-400 uppercase tracking-wider mb-1.5">Telefone de Contato *</label>
+              <input 
+                type="tel" 
+                id="cliente-telefone" 
+                required 
+                placeholder="Ex: (11) 98765-4321" 
+                class="w-full rounded-lg border border-neutral-800 bg-neutral-950 px-3.5 py-2.5 text-sm text-white placeholder-neutral-600 focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-neutral-400 uppercase tracking-wider mb-1.5">Email *</label>
+            <input 
+              type="email" 
+              id="cliente-email" 
+              required 
+              placeholder="Ex: ana.silva@empresa.com" 
+              class="w-full rounded-lg border border-neutral-800 bg-neutral-950 px-3.5 py-2.5 text-sm text-white placeholder-neutral-600 focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600"
+            />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-neutral-400 uppercase tracking-wider mb-1.5">Endereço de Faturamento / Entrega</label>
+            <textarea 
+              id="cliente-endereco" 
+              placeholder="Ex: Rua, Número, Bairro, Cidade - UF" 
+              rows="3" 
+              class="w-full rounded-lg border border-neutral-800 bg-neutral-950 px-3.5 py-2.5 text-sm text-white placeholder-neutral-600 focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600 resize-none"
+            ></textarea>
+          </div>
+
+          <div class="flex h-14 items-center justify-end gap-3 border-t border-neutral-800 mt-6 pt-4">
+            <button type="button" class="close-modal-btn rounded-lg border border-neutral-800 bg-transparent px-4 py-2 text-sm font-semibold text-neutral-400 hover:bg-neutral-800 hover:text-white cursor-pointer">Cancelar</button>
+            <button type="submit" class="flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-500 cursor-pointer">
+              <i data-lucide="save" class="h-4 w-4"></i>
+              <span id="cliente-submit-text font-bold">Salvar Cliente</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+
+    <!-- MODAL 2: EQUIPAMENTOS FORM MODAL -->
+    <div id="equipamento-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm overflow-y-auto hidden">
+      <div class="w-full max-w-2xl rounded-xl border border-neutral-800 bg-neutral-900 p-6 shadow-2xl relative my-8">
+        <div class="flex items-center justify-between border-b border-neutral-800 pb-4">
+          <h3 id="equipamento-modal-title" class="text-lg font-bold text-white flex items-center gap-2">
+            <i data-lucide="cpu" class="h-5 w-5 text-blue-500"></i>
+            <span>Cadastrar Equipamento para Locação</span>
+          </h3>
+          <button type="button" class="close-modal-btn rounded-lg p-1 text-neutral-400 hover:bg-neutral-800 hover:text-white cursor-pointer">
+            <i data-lucide="x" class="h-5 w-5"></i>
+          </button>
+        </div>
+
+        <form id="equipamento-form" class="mt-5 space-y-4">
+          <input type="hidden" id="edit-equipamento-id" />
+          
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label class="block text-xs font-bold text-neutral-400 uppercase tracking-wider mb-1.5">Nome do Equipamento / Modelo *</label>
+              <input 
+                type="text" 
+                id="equipamento-nome" 
+                required 
+                placeholder="Ex: Lenovo ThinkPad P16 Gen 2" 
+                class="w-full rounded-lg border border-neutral-800 bg-neutral-950 px-3.5 py-2.5 text-sm text-white placeholder-neutral-600 focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600"
+              />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-neutral-400 uppercase tracking-wider mb-1.5">Categoria *</label>
+              <select id="equipamento-categoria" class="w-full rounded-lg border border-neutral-800 bg-neutral-950 px-3.5 py-2.5 text-sm text-white focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600">
+                <option value="Desktops">Desktops</option>
+                <option value="Laptops">Laptops</option>
+                <option value="Servidores">Servidores</option>
+                <option value="Equipamentos de Rede">Equipamentos de Rede</option>
+                <option value="Outros">Outros</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div>
+              <label class="block text-xs font-bold text-neutral-400 uppercase tracking-wider mb-1.5">Tipo de Hardware *</label>
+              <input 
+                type="text" 
+                id="equipamento-tipo" 
+                required 
+                placeholder="Ex: Portátil Profissional" 
+                class="w-full rounded-lg border border-neutral-800 bg-neutral-950 px-3.5 py-2.5 text-sm text-white placeholder-neutral-600 focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600"
+              />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-neutral-400 uppercase tracking-wider mb-1.5">Processador (CPU) *</label>
+              <input 
+                type="text" 
+                id="equipamento-processador" 
+                required 
+                placeholder="Ex: Intel i7-13800H" 
+                class="w-full rounded-lg border border-neutral-800 bg-neutral-950 px-3.5 py-2.5 text-sm text-white placeholder-neutral-600 focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600"
+              />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-neutral-400 uppercase tracking-wider mb-1.5">Memória RAM *</label>
+              <input 
+                type="text" 
+                id="equipamento-ram" 
+                required 
+                placeholder="Ex: 32GB DDR5" 
+                class="w-full rounded-lg border border-neutral-800 bg-neutral-950 px-3.5 py-2.5 text-sm text-white placeholder-neutral-600 focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600"
+              />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div>
+              <label class="block text-xs font-bold text-neutral-400 uppercase tracking-wider mb-1.5">Placa de Vídeo (GPU) *</label>
+              <input 
+                type="text" 
+                id="equipamento-gpu" 
+                required 
+                placeholder="Ex: RTX A2000 8GB ou Integrada" 
+                class="w-full rounded-lg border border-neutral-800 bg-neutral-950 px-3.5 py-2.5 text-sm text-white placeholder-neutral-600 focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600"
+              />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-neutral-400 uppercase tracking-wider mb-1.5">Valor da Diária (R$) *</label>
+              <input 
+                type="number" 
+                step="0.01" 
+                min="0.1" 
+                id="equipamento-diaria" 
+                required 
+                placeholder="Ex: 110.00" 
+                class="w-full rounded-lg border border-neutral-800 bg-neutral-950 px-3.5 py-2.5 text-sm text-white placeholder-neutral-600 focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600"
+              />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-neutral-400 uppercase tracking-wider mb-1.5">Qtd Disponível *</label>
+              <input 
+                type="number" 
+                min="0" 
+                id="equipamento-estoque" 
+                required 
+                placeholder="Ex: 4" 
+                value="1"
+                class="w-full rounded-lg border border-neutral-800 bg-neutral-950 px-3.5 py-2.5 text-sm text-white placeholder-neutral-600 focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-neutral-400 uppercase tracking-wider mb-1.5">Descrição detalhada</label>
+            <textarea 
+              id="equipamento-descricao" 
+              placeholder="Escreva uma breve resenha sobre o propósito e diferencial deste equipamento..." 
+              rows="3" 
+              class="w-full rounded-lg border border-neutral-800 bg-neutral-950 px-3.5 py-2.5 text-sm text-white placeholder-neutral-600 focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600 resize-none"
+            ></textarea>
+          </div>
+
+          <!-- Upload section mockup for offline high-fidelity UI -->
+          <div class="border border-dashed border-neutral-800 bg-neutral-950 rounded-xl p-5 text-center flex flex-col items-center justify-center">
+            <input type="file" id="hardware-image-input" class="hidden" accept="image/*" />
+            <i data-lucide="file-image" class="h-8 w-8 text-neutral-600 mb-2.5"></i>
+            <button type="button" id="hardware-file-trigger" class="text-xs font-bold text-blue-400 hover:text-blue-300 underline cursor-pointer">
+              Selecionar Imagem do Hardware
+            </button>
+            <p class="text-[10px] text-neutral-500 mt-1">A imagem carregada será salva simbolicamente no catálogo local.</p>
+            <div id="equipment-file-info" class="mt-3 text-xs font-mono text-neutral-400 hidden"></div>
+          </div>
+
+          <div class="flex h-14 items-center justify-end gap-3 border-t border-neutral-800 mt-6 pt-4">
+            <button type="button" class="close-modal-btn rounded-lg border border-neutral-800 bg-transparent px-4 py-2 text-sm font-semibold text-neutral-400 hover:bg-neutral-800 hover:text-white cursor-pointer">Cancelar</button>
+            <button type="submit" class="flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-500 cursor-pointer">
+              <i data-lucide="save" class="h-4 w-4"></i>
+              <span id="equipamento-submit-text">Salvar Equipamento</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+
+    <!-- MODAL 3: ALUGUEL FORM MODAL -->
+    <div id="aluguel-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm hidden">
+      <div class="w-full max-w-lg rounded-xl border border-neutral-800 bg-neutral-900 p-6 shadow-2xl relative">
+        <div class="flex items-center justify-between border-b border-neutral-800 pb-4">
+          <h3 id="aluguel-modal-title" class="text-lg font-bold text-white flex items-center gap-2">
+            <i data-lucide="clipboard-list" class="h-5 w-5 text-blue-500"></i>
+            <span>Abrir Locação Corporativa</span>
+          </h3>
+          <button type="button" class="close-modal-btn rounded-lg p-1 text-neutral-400 hover:bg-neutral-800 hover:text-white cursor-pointer">
+            <i data-lucide="x" class="h-5 w-5"></i>
+          </button>
+        </div>
+
+        <form id="aluguel-form" class="mt-5 space-y-4">
+          <input type="hidden" id="edit-aluguel-id" />
+          
+          <div>
+            <label class="block text-xs font-bold text-neutral-400 uppercase tracking-wider mb-1.5">Selecione o Cliente / Locatário *</label>
+            <select id="aluguel-cliente-id" required class="w-full rounded-lg border border-neutral-800 bg-neutral-950 px-3.5 py-2.5 text-sm text-white focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600">
+              <!-- Dynamically populated -->
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-neutral-400 uppercase tracking-wider mb-1.5">Selecione o Equipamento *</label>
+            <select id="aluguel-equipamento-id" required class="w-full rounded-lg border border-neutral-800 bg-neutral-950 px-3.5 py-2.5 text-sm text-white focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600">
+              <!-- Dynamically populated -->
+            </select>
+          </div>
+
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label class="block text-xs font-bold text-neutral-400 uppercase tracking-wider mb-1.5">Data de Retirada / Início *</label>
+              <input 
+                type="date" 
+                id="aluguel-data-inicio" 
+                required 
+                class="w-full rounded-lg border border-neutral-800 bg-neutral-950 px-3.5 py-2.5 text-sm text-white focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600"
+              />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-neutral-400 uppercase tracking-wider mb-1.5">Data de Devolução / Fim *</label>
+              <input 
+                type="date" 
+                id="aluguel-data-fim" 
+                required 
+                class="w-full rounded-lg border border-neutral-800 bg-neutral-950 px-3.5 py-2.5 text-sm text-white focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600"
+              />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label class="block text-xs font-bold text-neutral-400 uppercase tracking-wider mb-1.5">Status do Contrato</label>
+              <select id="aluguel-status" class="w-full rounded-lg border border-neutral-800 bg-neutral-950 px-3.5 py-2.5 text-sm text-white focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600">
+                <option value="Pendente">Pendente</option>
+                <option value="Ativo">Ativo / Em curso</option>
+                <option value="Concluido">Concluído / Devolvido</option>
+                <option value="Atrasado">Atrasado / Pendência</option>
+              </select>
+            </div>
+
+            <div class="bg-neutral-950 border border-neutral-800/80 rounded-lg p-3 flex flex-col justify-center">
+              <span class="text-[10px] uppercase font-bold text-neutral-500">Valor Total Estimado</span>
+              <p id="aluguel-valor-total" class="text-xl font-extrabold text-blue-400 mt-0.5">R$ 0,00</p>
+            </div>
+          </div>
+
+          <div class="flex h-14 items-center justify-end gap-3 border-t border-neutral-800 mt-6 pt-4">
+            <button type="button" class="close-modal-btn rounded-lg border border-neutral-800 bg-transparent px-4 py-2 text-sm font-semibold text-neutral-400 hover:bg-neutral-800 hover:text-white cursor-pointer">Cancelar</button>
+            <button type="submit" class="flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-500 cursor-pointer">
+              <i data-lucide="save" class="h-4 w-4"></i>
+              <span id="aluguel-submit-text">Abrir Contrato</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+
+    <!-- DYNAMIC CORE JAVASCRIPT EMULATOR MODULE -->
+    <!-- DYNAMIC CORE JAVASCRIPT — CONECTADO AO BANCO VIA API -->
+    <script>
+      // ======================================================
+      // STATE
+      // ======================================================
+      let state = {
+        isLoggedIn: false,
+        activeTab: "dashboard",
+        theme: "dark",
+        clientes: [],
+        equipamentos: [],
+        alugueis: []
+      };
+
+      let clientesSearchTerm = "";
+      let equipamentosSearchTerm = "";
+      let alugueisSearchTerm = "";
+      let selectedEquipmentHardwareFilename = "";
+
+      // ======================================================
+      // API HELPERS
+      // ======================================================
+      async function apiFetch(url, options = {}) {
+        const res = await fetch(url, {
+          headers: { 'Content-Type': 'application/json', ...options.headers },
+          ...options
+        });
+        return res.json();
+      }
+
+      async function loadAll() {
+        const [clientes, equipamentos, alugueis] = await Promise.all([
+          apiFetch('/api/clientes'),
+          apiFetch('/api/equipamentos'),
+          apiFetch('/api/alugueis')
+        ]);
+
+        state.clientes = clientes.map(mapCliente);
+        state.equipamentos = equipamentos.map(mapEquipamento);
+        state.alugueis = alugueis.map(mapAluguel);
+        updateUI();
+      }
+
+      function mapCliente(c) {
+        return {
+          id: c.id_cliente,
+          nome: c.nome_cliente,
+          documento: c.cpf_cliente,
+          telefone: c.telefone_cliente,
+          email: c.email_cliente,
+          endereco: c.endereco_cliente || ''
+        };
+      }
+
+      function mapEquipamento(e) {
+        return {
+          id: e.id_equipamento,
+          nome: e.nome_equipamento,
+          categoria: e.categoria_equipamento,
+          tipo: e.tipo_equipamento,
+          processador: e.processador_equipamento,
+          ram: e.ram_equipamento,
+          gpu: e.gpu_equipamento,
+          valorDiaria: parseFloat(e.valor_diaria_equipamento),
+          qtdDisponivel: e.quantidade_disponivel,
+          descricao: e.descricao_equipamento || '',
+          imagem: e.imagem_equipamento || 'default.jpg'
+        };
+      }
+
+      function mapAluguel(a) {
+        // Calcular valorTotal a partir das datas e diária
+        const inicio = new Date(a.data_aluguel);
+        const fim = new Date(a.data_devolucao);
+        const dias = Math.max(1, Math.ceil(Math.abs(fim - inicio) / (1000 * 60 * 60 * 24)));
+        const valorTotal = dias * parseFloat(a.valor_diaria_equipamento || 0);
+
+        // Mapear status do banco para status do painel
+        const statusMap = {
+          'Em andamento': 'Ativo',
+          'Finalizado': 'Concluido',
+          'Cancelado': 'Concluido'
+        };
+
+        return {
+          id: a.id_aluguel,
+          clienteId: a.fk_cliente,
+          equipamentoId: a.fk_equipamento,
+          dataInicio: a.data_aluguel ? a.data_aluguel.substring(0, 10) : '',
+          dataFim: a.data_devolucao ? a.data_devolucao.substring(0, 10) : '',
+          valorTotal: valorTotal,
+          status: statusMap[a.status_aluguel] || a.status_aluguel || 'Pendente',
+          statusBanco: a.status_aluguel
+        };
+      }
+
+      // ======================================================
+      // THEME
+      // ======================================================
+      function applyThemeClass() {
+        const root = document.documentElement;
+        if (state.theme === "dark") {
+          root.classList.add("dark");
+          root.classList.remove("light");
+        } else {
+          root.classList.add("light");
+          root.classList.remove("dark");
+        }
+      }
+
+      function formatBRL(value) {
+        return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
+      }
+
+      // ======================================================
+      // INIT
+      // ======================================================
+      function initState() {
+        state.isLoggedIn = localStorage.getItem("technow_logged_in") === "true";
+        state.activeTab = localStorage.getItem("technow_active_tab") || "dashboard";
+        state.theme = localStorage.getItem("technow_theme") || "dark";
+        applyThemeClass();
+      }
+
+      // ======================================================
+      // UI ROUTING
+      // ======================================================
+      function updateUI() {
+        document.getElementById("login-container").classList.add("hidden");
+        document.getElementById("app-container").classList.add("hidden");
+
+        if (!state.isLoggedIn) {
+          document.getElementById("login-container").classList.remove("hidden");
+          renderLoginTheme();
+          lucide.createIcons();
+          return;
+        }
+
+        document.getElementById("app-container").classList.remove("hidden");
+        renderSidebarTabs();
+        renderHeaderTitle();
+        renderTabContent();
+        lucide.createIcons();
+      }
+
+      function renderLoginTheme() {
+        const suns = document.querySelectorAll("#login-theme-toggle .lucide-sun");
+        const moons = document.querySelectorAll("#login-theme-toggle .lucide-moon");
+        if (state.theme === "dark") {
+          suns.forEach(s => s.classList.add("hidden"));
+          moons.forEach(m => m.classList.remove("hidden"));
+        } else {
+          suns.forEach(s => s.classList.remove("hidden"));
+          moons.forEach(m => m.classList.add("hidden"));
+        }
+      }
+
+      function renderSidebarTabs() {
+        const buttons = document.querySelectorAll(".sidebar-tab-btn");
+        buttons.forEach(btn => {
+          const tab = btn.getAttribute("data-tab");
+          if (tab === state.activeTab) {
+            btn.className = "sidebar-tab-btn flex w-full items-center justify-between rounded-lg px-4 py-3 text-sm font-semibold transition bg-[#2563EB] text-white cursor-pointer";
+            const spanCounter = btn.querySelector("span:last-child");
+            if (spanCounter) spanCounter.className = "text-[10px] font-bold bg-[#1E293B]/60 px-2 py-0.5 rounded-md text-white font-mono";
+          } else {
+            btn.className = "sidebar-tab-btn flex w-full items-center justify-between rounded-lg px-4 py-3 text-sm font-semibold transition text-neutral-400 hover:bg-[#1E293B]/30 hover:text-white cursor-pointer";
+            const spanCounter = btn.querySelector("span:last-child");
+            if (spanCounter) {
+              if (tab === "dashboard") {
+                spanCounter.className = "text-[10px] font-bold bg-[#1E293B]/40 px-2 py-0.5 rounded-md text-[#64748B]";
+              } else {
+                spanCounter.className = "text-[10px] font-bold bg-[#1E293B]/65 px-2 py-0.5 rounded-md text-[#cbd5e1] font-mono";
+              }
+            }
+          }
+        });
+
+        document.getElementById("sidebar-count-clientes").textContent = state.clientes.length;
+        document.getElementById("sidebar-count-equipamentos").textContent = state.equipamentos.length;
+        document.getElementById("sidebar-count-alugueis").textContent = state.alugueis.length;
+      }
+
+      function renderHeaderTitle() {
+        let title = "Painel Geral";
+        if (state.activeTab === "clientes") title = "Clientes";
+        else if (state.activeTab === "equipamentos") title = "Equipamentos";
+        else if (state.activeTab === "alugueis") title = "Aluguéis";
+        document.getElementById("header-view-title").textContent = title;
+
+        const suns = document.querySelectorAll("#app-theme-toggle .lucide-sun");
+        const moons = document.querySelectorAll("#app-theme-toggle .lucide-moon");
+        if (state.theme === "dark") {
+          suns.forEach(s => s.classList.add("hidden"));
+          moons.forEach(m => m.classList.remove("hidden"));
+        } else {
+          suns.forEach(s => s.classList.remove("hidden"));
+          moons.forEach(m => m.classList.add("hidden"));
+        }
+      }
+
+      function renderTabContent() {
+        document.querySelectorAll(".view-section").forEach(v => v.classList.add("hidden"));
+        if (state.activeTab === "dashboard") {
+          document.getElementById("view-dashboard").classList.remove("hidden");
+          renderDashboardPanel();
+        } else if (state.activeTab === "clientes") {
+          document.getElementById("view-clientes").classList.remove("hidden");
+          renderClientesPanel();
+        } else if (state.activeTab === "equipamentos") {
+          document.getElementById("view-equipamentos").classList.remove("hidden");
+          renderEquipamentosPanel();
+        } else if (state.activeTab === "alugueis") {
+          document.getElementById("view-alugueis").classList.remove("hidden");
+          renderAlugueisPanel();
+        }
+      }
+
+      // ======================================================
+      // DASHBOARD
+      // ======================================================
+      function renderDashboardPanel() {
+        const totalClientes = state.clientes.length;
+        const totalEquipamentos = state.equipamentos.reduce((acc, e) => acc + e.qtdDisponivel, 0);
+        const totalModelos = state.equipamentos.length;
+        const totalAlugueis = state.alugueis.length;
+
+        const alugueisPendentes = state.alugueis.filter(a => a.status === 'Pendente').length;
+        const alugueisAtivos = state.alugueis.filter(a => a.status === 'Ativo').length;
+        const alugueisConcluidos = state.alugueis.filter(a => a.status === 'Concluido').length;
+        const alugueisAtrasados = state.alugueis.filter(a => a.status === 'Atrasado').length;
+
+        const faturamentoTotal = state.alugueis
+          .filter(a => a.status === 'Concluido' || a.status === 'Ativo')
+          .reduce((acc, a) => acc + a.valorTotal, 0);
+
+        document.getElementById("kpi-total-clientes").textContent = totalClientes;
+        document.getElementById("kpi-total-equipamentos").textContent = totalEquipamentos;
+        document.getElementById("kpi-total-alugueis").textContent = totalAlugueis;
+        document.getElementById("kpi-hardware-sub").textContent = `${totalModelos} especificações de hardware`;
+        document.getElementById("kpi-rents-sub").textContent = `${alugueisAtivos} contratos ativos atualmente`;
+        document.getElementById("kpi-faturamento-total").textContent = formatBRL(faturamentoTotal);
+
+        const ticketMedio = totalAlugueis > 0 ? faturamentoTotal / totalAlugueis : 0;
+        document.getElementById("kpi-ticket-medio").textContent = formatBRL(ticketMedio);
+
+        document.getElementById("status-count-pendente").textContent = alugueisPendentes;
+        document.getElementById("status-count-ativo").textContent = alugueisAtivos;
+        document.getElementById("status-count-concluido").textContent = alugueisConcluidos;
+        document.getElementById("status-count-atrasado").textContent = alugueisAtrasados;
+
+        const percentPendente = totalAlugueis > 0 ? (alugueisPendentes / totalAlugueis) * 100 : 0;
+        const percentAtivo = totalAlugueis > 0 ? (alugueisAtivos / totalAlugueis) * 100 : 0;
+        const percentConcluido = totalAlugueis > 0 ? (alugueisConcluidos / totalAlugueis) * 100 : 0;
+        const percentAtrasado = totalAlugueis > 0 ? (alugueisAtrasados / totalAlugueis) * 100 : 0;
+
+        document.getElementById("status-bar-pendente").style.width = `${percentPendente}%`;
+        document.getElementById("status-bar-ativo").style.width = `${percentAtivo}%`;
+        document.getElementById("status-bar-concluido").style.width = `${percentConcluido}%`;
+        document.getElementById("status-bar-atrasado").style.width = `${percentAtrasado}%`;
+
+        const safeRate = totalAlugueis > 0 ? Math.round(((totalAlugueis - alugueisAtrasados) / totalAlugueis) * 100) : 100;
+        document.getElementById("kpi-adimplencia-rate").textContent = `${safeRate}%`;
+      }
+
+      // ======================================================
+      // CLIENTES
+      // ======================================================
+      function renderClientesPanel() {
+        const tbody = document.getElementById("clientes-tbody");
+        tbody.innerHTML = "";
+
+        const filtered = state.clientes.filter(c =>
+          c.nome.toLowerCase().includes(clientesSearchTerm.toLowerCase()) ||
+          c.email.toLowerCase().includes(clientesSearchTerm.toLowerCase()) ||
+          c.documento.includes(clientesSearchTerm)
+        );
+
+        if (filtered.length === 0) {
+          document.getElementById("clientes-table").classList.add("hidden");
+          document.getElementById("clientes-empty-state").classList.remove("hidden");
+        } else {
+          document.getElementById("clientes-table").classList.remove("hidden");
+          document.getElementById("clientes-empty-state").classList.add("hidden");
+
+          filtered.forEach(cliente => {
+            const tr = document.createElement("tr");
+            tr.className = "hover:bg-neutral-800/10 text-sm text-white transition-colors border-b border-neutral-800/40";
+            const initials = cliente.nome.split(" ").map(n => n[0]).join("").substring(0,2).toUpperCase();
+            tr.innerHTML = `
+              <td class="px-6 py-4">
+                <div class="flex items-center gap-3">
+                  <div class="flex h-9 w-9 items-center justify-center rounded-full bg-[#2563EB]/15 font-semibold text-blue-400 text-xs border border-[#2563EB]/30 shrink-0">${initials}</div>
+                  <div>
+                    <p class="font-semibold text-neutral-200">${cliente.nome}</p>
+                    <p class="text-xs text-neutral-400">${cliente.email}</p>
+                  </div>
+                </div>
+              </td>
+              <td class="px-6 py-4 font-mono text-xs text-neutral-300">${cliente.documento}</td>
+              <td class="px-6 py-4 text-neutral-300">${cliente.telefone}</td>
+              <td class="px-6 py-4 text-neutral-400 max-w-xs truncate" title="${cliente.endereco || '-'}">${cliente.endereco || '-'}</td>
+              <td class="px-6 py-4 text-right">
+                <div class="flex justify-end gap-2">
+                  <button onclick="openEditCliente(${cliente.id})" class="p-1 px-2 rounded hover:bg-neutral-800 text-neutral-400 hover:text-blue-400 transition cursor-pointer" title="Editar"><i data-lucide="edit-2" class="h-4 w-4"></i></button>
+                  <button onclick="deleteCliente(${cliente.id})" class="p-1 px-2 rounded hover:bg-neutral-800 text-neutral-400 hover:text-red-400 transition cursor-pointer" title="Excluir"><i data-lucide="trash-2" class="h-4 w-4"></i></button>
+                </div>
+              </td>
+            `;
+            tbody.appendChild(tr);
+          });
+        }
+      }
+
+      // ======================================================
+      // EQUIPAMENTOS
+      // ======================================================
+      function renderEquipamentosPanel() {
+        const grid = document.getElementById("equipamentos-grid");
+        grid.innerHTML = "";
+
+        const filtered = state.equipamentos.filter(e =>
+          e.nome.toLowerCase().includes(equipamentosSearchTerm.toLowerCase()) ||
+          e.categoria.toLowerCase().includes(equipamentosSearchTerm.toLowerCase()) ||
+          e.processador.toLowerCase().includes(equipamentosSearchTerm.toLowerCase())
+        );
+
+        if (filtered.length === 0) {
+          document.getElementById("equipamentos-empty-state").classList.remove("hidden");
+        } else {
+          document.getElementById("equipamentos-empty-state").classList.add("hidden");
+
+          filtered.forEach(item => {
+            const card = document.createElement("div");
+            card.className = "flex flex-col rounded-xl border border-neutral-800 bg-neutral-950 overflow-hidden shadow-lg hover:border-neutral-700/80 transition-all group";
+            const isAvailable = item.qtdDisponivel > 0;
+            const stockColor = isAvailable ? "text-emerald-400" : "text-red-500";
+
+            card.innerHTML = `
+              <div class="relative aspect-video bg-neutral-900 flex items-center justify-center border-b border-neutral-800 overflow-hidden">
+                <div class="absolute top-3 left-3 flex gap-2 z-10">
+                  <span class="text-[10px] font-extrabold uppercase bg-blue-600/15 text-blue-400 border border-blue-500/30 px-2.5 py-1 rounded-full">${item.categoria}</span>
+                  <span class="text-[10px] font-extrabold uppercase bg-neutral-900 text-neutral-300 border border-neutral-800 px-2.5 py-1 rounded-full">${item.tipo}</span>
+                </div>
+                <img
+                  src="${item.imagem}"
+                  alt="${item.nome}"
+                  class="w-full h-full object-cover"
+                  onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                />
+                <div class="hidden w-full h-full items-center justify-center flex-col text-center p-4">
+                  <i data-lucide="cpu" class="h-12 w-12 text-blue-500/80 mb-2 group-hover:scale-110 transition duration-300"></i>
+                  <span class="text-xs font-mono text-neutral-500">Sem imagem</span>
+                </div>
+                <div class="absolute bottom-3 right-3 bg-neutral-950/85 backdrop-blur-sm border border-neutral-800 px-2.5 py-1 rounded text-[10px] font-bold text-white">
+                  Estoque: <span class="${stockColor}">${item.qtdDisponivel} un</span>
+                </div>
+              </div>
+              <div class="p-5 flex-1 flex flex-col justify-between">
+                <div>
+                  <h3 class="font-bold text-base text-neutral-100 group-hover:text-blue-400 transition mb-2">${item.nome}</h3>
+                  <p class="text-xs text-neutral-400 line-clamp-2 mt-1 leading-relaxed">${item.descricao || 'Nenhuma descrição.'}</p>
+                  <div class="mt-4 space-y-2 bg-neutral-900/60 p-3 rounded-lg border border-neutral-800/50 text-xs font-mono">
+                    <div class="flex justify-between"><span class="text-neutral-500">CPU:</span><span class="text-neutral-300 font-medium truncate max-w-[150px]">${item.processador}</span></div>
+                    <div class="flex justify-between"><span class="text-neutral-500">RAM:</span><span class="text-neutral-300 font-medium">${item.ram}</span></div>
+                    <div class="flex justify-between"><span class="text-neutral-500">GPU:</span><span class="text-neutral-300 font-medium truncate max-w-[150px]">${item.gpu}</span></div>
+                  </div>
+                </div>
+                <div class="mt-6 pt-4 border-t border-neutral-800/80 flex items-center justify-between">
+                  <div>
+                    <span class="text-[10px] uppercase font-bold text-neutral-500">DIÁRIA corporativa</span>
+                    <p class="text-lg font-extrabold text-blue-400">${formatBRL(item.valorDiaria)}</p>
+                  </div>
+                  <div class="flex gap-1.5">
+                    <button onclick="openEditEquipamento(${item.id})" class="p-2 rounded bg-neutral-900 border border-neutral-800 text-neutral-400 hover:text-blue-400 hover:border-blue-500/30 transition-all cursor-pointer" title="Editar"><i data-lucide="edit-2" class="h-4 w-4"></i></button>
+                    <button onclick="deleteEquipamento(${item.id})" class="p-2 rounded bg-neutral-900 border border-neutral-800 text-neutral-400 hover:text-red-400 hover:border-red-500/30 transition-all cursor-pointer" title="Deletar"><i data-lucide="trash-2" class="h-4 w-4"></i></button>
+                  </div>
+                </div>
+              </div>
+            `;
+            grid.appendChild(card);
+          });
+        }
+      }
+
+      // ======================================================
+      // ALUGUÉIS
+      // ======================================================
+      function renderAlugueisPanel() {
+        const hasLock = state.clientes.length === 0 || state.equipamentos.length === 0;
+        const banner = document.getElementById("aluguel-lock-banner");
+        const btnAdd = document.getElementById("add-aluguel-btn");
+
+        if (hasLock) {
+          banner.classList.remove("hidden");
+          btnAdd.disabled = true;
+          btnAdd.classList.add("opacity-50", "cursor-not-allowed");
+        } else {
+          banner.classList.add("hidden");
+          btnAdd.disabled = false;
+          btnAdd.classList.remove("opacity-50", "cursor-not-allowed");
+        }
+
+        const tbody = document.getElementById("alugueis-tbody");
+        tbody.innerHTML = "";
+
+        const filtered = state.alugueis.filter(aluguel => {
+          const clienteName = (state.clientes.find(c => c.id === aluguel.clienteId)?.nome || "").toLowerCase();
+          const eqName = (state.equipamentos.find(e => e.id === aluguel.equipamentoId)?.nome || "").toLowerCase();
+          return (
+            clienteName.includes(alugueisSearchTerm.toLowerCase()) ||
+            eqName.includes(alugueisSearchTerm.toLowerCase())
+          );
+        });
+
+        if (filtered.length === 0) {
+          document.getElementById("alugueis-table").classList.add("hidden");
+          document.getElementById("alugueis-empty-state").classList.remove("hidden");
+        } else {
+          document.getElementById("alugueis-table").classList.remove("hidden");
+          document.getElementById("alugueis-empty-state").classList.add("hidden");
+
+          filtered.forEach(aluguel => {
+            const cliente = state.clientes.find(c => c.id === aluguel.clienteId);
+            const eq = state.equipamentos.find(e => e.id === aluguel.equipamentoId);
+            const clientName = cliente ? cliente.nome : "Locatário Desconhecido";
+            const clientEmail = cliente ? cliente.email : "-";
+            const eqName = eq ? eq.nome : "Hardware Indisponível";
+            const eqCost = eq ? formatBRL(eq.valorDiaria) : "R$ 0,00";
+
+            let statusClass = "bg-yellow-500/10 text-yellow-500 border border-yellow-500/20";
+            if (aluguel.status === "Ativo") statusClass = "bg-blue-500/10 text-blue-400 border border-blue-500/20";
+            else if (aluguel.status === "Concluido") statusClass = "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20";
+            else if (aluguel.status === "Atrasado") statusClass = "bg-red-500/10 text-red-500 border border-red-500/20";
+
+            const tr = document.createElement("tr");
+            tr.className = "hover:bg-neutral-800/10 text-sm text-white transition-colors border-b border-neutral-800/40";
+            tr.innerHTML = `
+              <td class="px-6 py-4 font-mono font-bold text-xs text-blue-400">#${aluguel.id.toString().padStart(4, "0")}</td>
+              <td class="px-6 py-4"><p class="font-semibold text-neutral-200">${clientName}</p><p class="text-xs text-neutral-500">${clientEmail}</p></td>
+              <td class="px-6 py-4 text-neutral-300"><p class="font-medium text-neutral-200">${eqName}</p><p class="text-xs text-neutral-500">Diária de ${eqCost}</p></td>
+              <td class="px-6 py-4 font-mono text-xs text-neutral-300">
+                <div class="flex flex-col gap-1">
+                  <span class="flex items-center gap-1.5"><i data-lucide="calendar" class="h-3 w-3 text-blue-500"></i> ${aluguel.dataInicio}</span>
+                  <span class="text-neutral-500 pl-4">até ${aluguel.dataFim}</span>
+                </div>
+              </td>
+              <td class="px-6 py-4 font-semibold text-white">${formatBRL(aluguel.valorTotal)}</td>
+              <td class="px-6 py-4"><span class="inline-flex items-center px-2.5 py-1 rounded text-xs font-semibold ${statusClass}">${aluguel.status}</span></td>
+              <td class="px-6 py-4 text-right">
+                <div class="flex justify-end gap-2">
+                  <button onclick="openEditAluguel(${aluguel.id})" class="p-1 px-2 rounded hover:bg-neutral-800 text-neutral-400 hover:text-blue-400 transition cursor-pointer" title="Editar"><i data-lucide="edit-2" class="h-4 w-4"></i></button>
+                  <button onclick="deleteAluguel(${aluguel.id})" class="p-1 px-2 rounded hover:bg-neutral-800 text-neutral-400 hover:text-red-400 transition cursor-pointer" title="Excluir"><i data-lucide="trash-2" class="h-4 w-4"></i></button>
+                </div>
+              </td>
+            `;
+            tbody.appendChild(tr);
+          });
+        }
+      }
+
+      // ======================================================
+      // CRUD CLIENTES
+      // ======================================================
+      window.openEditCliente = function(id) {
+        const cliente = state.clientes.find(c => c.id === id);
+        if (!cliente) return;
+
+        document.getElementById("edit-cliente-id").value = cliente.id;
+        document.getElementById("cliente-nome").value = cliente.nome;
+        document.getElementById("cliente-documento").value = cliente.documento;
+        document.getElementById("cliente-telefone").value = cliente.telefone;
+        document.getElementById("cliente-email").value = cliente.email;
+        document.getElementById("cliente-endereco").value = cliente.endereco || "";
+
+        document.getElementById("cliente-modal-title").innerHTML = `<i data-lucide="edit-2" class="h-5 w-5 text-blue-500 animate-pulse"></i> Atualizar Dados do Cliente`;
+        document.getElementById("cliente-modal").classList.remove("hidden");
+        document.getElementById("cliente-modal").classList.add("flex");
+        lucide.createIcons();
+      };
+
+      window.deleteCliente = async function(id) {
+        const target = state.clientes.find(c => c.id === id);
+        if (!target) return;
+        if (!confirm(`Excluir o cliente ${target.nome}? Todos os aluguéis vinculados serão apagados.`)) return;
+
+        const res = await apiFetch(`/api/clientes/${id}`, { method: 'DELETE' });
+        if (res.sucesso) {
+          await loadAll();
+        } else {
+          alert("Erro ao excluir cliente: " + (res.erro || res.mensagem));
+        }
+      };
+
+      // ======================================================
+      // CRUD EQUIPAMENTOS
+      // ======================================================
+      window.openEditEquipamento = function(id) {
+        const eq = state.equipamentos.find(e => e.id === id);
+        if (!eq) return;
+
+        document.getElementById("edit-equipamento-id").value = eq.id;
+        document.getElementById("equipamento-nome").value = eq.nome;
+        document.getElementById("equipamento-categoria").value = eq.categoria;
+        document.getElementById("equipamento-tipo").value = eq.tipo;
+        document.getElementById("equipamento-processador").value = eq.processador;
+        document.getElementById("equipamento-ram").value = eq.ram;
+        document.getElementById("equipamento-gpu").value = eq.gpu;
+        document.getElementById("equipamento-diaria").value = eq.valorDiaria;
+        document.getElementById("equipamento-estoque").value = eq.qtdDisponivel;
+        document.getElementById("equipamento-descricao").value = eq.descricao || "";
+
+        selectedEquipmentHardwareFilename = eq.imagem;
+        const fileInfo = document.getElementById("equipment-file-info");
+        fileInfo.innerHTML = `Imagem Selecionada: <span class="text-blue-400 font-bold font-mono">${eq.imagem}</span>`;
+        fileInfo.classList.remove("hidden");
+
+        document.getElementById("equipamento-modal-title").innerHTML = `<i data-lucide="cpu" class="h-5 w-5 text-blue-500 animate-pulse"></i> Modificar Especificações Técnicas`;
+        document.getElementById("equipamento-modal").classList.remove("hidden");
+        lucide.createIcons();
+      };
+
+      window.deleteEquipamento = async function(id) {
+        const target = state.equipamentos.find(e => e.id === id);
+        if (!target) return;
+        if (!confirm(`Deletar o hardware ${target.nome}? Contratos vinculados também serão excluídos.`)) return;
+
+        const res = await apiFetch(`/api/equipamentos/${id}`, { method: 'DELETE' });
+        if (res.sucesso) {
+          await loadAll();
+        } else {
+          alert("Erro ao excluir equipamento: " + (res.erro || res.mensagem));
+        }
+      };
+
+      // ======================================================
+      // CRUD ALUGUÉIS
+      // ======================================================
+      function populateAlugueisDropdowns(selectedRent = null) {
+        const clientSel = document.getElementById("aluguel-cliente-id");
+        clientSel.innerHTML = "";
+        state.clientes.forEach(c => {
+          const opt = document.createElement("option");
+          opt.value = c.id;
+          opt.textContent = `${c.nome} (${c.documento})`;
+          clientSel.appendChild(opt);
+        });
+
+        const eqSel = document.getElementById("aluguel-equipamento-id");
+        eqSel.innerHTML = "";
+        state.equipamentos.forEach(e => {
+          const opt = document.createElement("option");
+          opt.value = e.id;
+          const isAssigned = selectedRent && selectedRent.equipamentoId === e.id;
+          const isOutOfStock = e.qtdDisponivel <= 0;
+          if (isOutOfStock && !isAssigned) {
+            opt.disabled = true;
+            opt.textContent = `${e.nome} - Diária: R$ ${e.valorDiaria.toFixed(2)} (Sem Estoque)`;
+          } else {
+            opt.textContent = `${e.nome} - Diária: R$ ${e.valorDiaria.toFixed(2)} (${e.qtdDisponivel} un)`;
+          }
+          eqSel.appendChild(opt);
+        });
+      }
+
+      function calculateAndRenderRentalValue() {
+        const eqId = Number(document.getElementById("aluguel-equipamento-id").value);
+        const startVal = document.getElementById("aluguel-data-inicio").value;
+        const endVal = document.getElementById("aluguel-data-fim").value;
+
+        if (eqId && startVal && endVal) {
+          const hardware = state.equipamentos.find(e => e.id === eqId);
+          if (hardware) {
+            const start = new Date(startVal);
+            const end = new Date(endVal);
+            const diffTime = Math.abs(end.getTime() - start.getTime());
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) || 1;
+            const total = diffDays * hardware.valorDiaria;
+            document.getElementById("aluguel-valor-total").textContent = formatBRL(total);
+            return total;
+          }
+        }
+        document.getElementById("aluguel-valor-total").textContent = "R$ 0,00";
+        return 0;
+      }
+
+      window.openEditAluguel = function(id) {
+        const r = state.alugueis.find(a => a.id === id);
+        if (!r) return;
+
+        populateAlugueisDropdowns(r);
+
+        document.getElementById("edit-aluguel-id").value = r.id;
+        document.getElementById("aluguel-cliente-id").value = r.clienteId;
+        document.getElementById("aluguel-equipamento-id").value = r.equipamentoId;
+        document.getElementById("aluguel-data-inicio").value = r.dataInicio;
+        document.getElementById("aluguel-data-fim").value = r.dataFim;
+        document.getElementById("aluguel-status").value = r.status;
+        document.getElementById("aluguel-valor-total").textContent = formatBRL(r.valorTotal);
+
+        document.getElementById("aluguel-modal-title").innerHTML = `<i data-lucide="clipboard-list" class="h-5 w-5 text-blue-500 animate-pulse"></i> Gerenciar Contrato de Locação`;
+        document.getElementById("aluguel-modal").classList.remove("hidden");
+        lucide.createIcons();
+      };
+
+      window.deleteAluguel = async function(id) {
+        const target = state.alugueis.find(a => a.id === id);
+        if (!target) return;
+        if (!confirm(`Excluir permanentemente o contrato #${target.id.toString().padStart(4,"0")}? O estoque será restaurado se o contrato estiver ativo.`)) return;
+
+        const res = await apiFetch(`/api/alugueis/${id}`, { method: 'DELETE' });
+        if (res.sucesso) {
+          await loadAll();
+        } else {
+          alert("Erro ao excluir aluguel: " + (res.erro || res.mensagem));
+        }
+      };
+
+      // ======================================================
+      // FORM SUBMISSIONS
+      // ======================================================
+      document.addEventListener("DOMContentLoaded", () => {
+        initState();
+        updateUI();
+
+        // Sidebar
+        document.querySelectorAll(".sidebar-tab-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            state.activeTab = btn.getAttribute("data-tab");
+            localStorage.setItem("technow_active_tab", state.activeTab);
+            updateUI();
+          });
+        });
+
+        // Fechar modais
+        document.querySelectorAll(".close-modal-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            document.getElementById("cliente-modal").classList.add("hidden");
+            document.getElementById("cliente-modal").classList.remove("flex");
+            document.getElementById("equipamento-modal").classList.add("hidden");
+            document.getElementById("aluguel-modal").classList.add("hidden");
+            selectedEquipmentHardwareFilename = "";
+            document.getElementById("equipment-file-info").classList.add("hidden");
+          });
+        });
+
+        // Tema
+        const appThemeBtn = document.querySelector("#app-theme-toggle");
+        if (appThemeBtn) {
+          appThemeBtn.addEventListener("click", () => {
+            state.theme = state.theme === "dark" ? "light" : "dark";
+            localStorage.setItem("technow_theme", state.theme);
+            applyThemeClass();
+            updateUI();
+          });
+        }
+
+        // Login
+        document.getElementById("login-form").addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const email = document.getElementById("login-email").value.trim();
+          const pass = document.getElementById("login-password").value.trim();
+
+          const res = await apiFetch('/api/login', {
+            method: 'POST',
+            body: JSON.stringify({ email, senha: pass })
+          });
+
+          if (res.sucesso) {
+            state.isLoggedIn = true;
+            localStorage.setItem("technow_logged_in", "true");
+            document.getElementById("login-error-alert").classList.add("hidden");
+            updateUI();
+            await loadAll();
+          } else {
+            document.getElementById("login-error-alert").classList.remove("hidden");
+          }
+        });
+
+        // Senha visível
+        document.getElementById("toggle-password-btn").addEventListener("click", () => {
+          const input = document.getElementById("login-password");
+          const eye = document.getElementById("password-eye-icon");
+          if (input.type === "password") {
+            input.type = "text";
+            eye.setAttribute("data-lucide", "eye-off");
+          } else {
+            input.type = "password";
+            eye.setAttribute("data-lucide", "eye");
+          }
+          lucide.createIcons();
+        });
+
+        // Logout
+        document.getElementById("logout-btn").addEventListener("click", () => {
+          state.isLoggedIn = false;
+          localStorage.removeItem("technow_logged_in");
+          updateUI();
+        });
+
+        // Abrir modal novo cliente
+        document.getElementById("add-cliente-btn").addEventListener("click", () => {
+          document.getElementById("edit-cliente-id").value = "";
+          document.getElementById("cliente-nome").value = "";
+          document.getElementById("cliente-documento").value = "";
+          document.getElementById("cliente-telefone").value = "";
+          document.getElementById("cliente-email").value = "";
+          document.getElementById("cliente-endereco").value = "";
+          document.getElementById("cliente-modal-title").innerHTML = `<i data-lucide="user-plus" class="h-5 w-5 text-blue-500"></i> Cadastrar Novo Cliente`;
+          document.getElementById("cliente-modal").classList.remove("hidden");
+          document.getElementById("cliente-modal").classList.add("flex");
+          lucide.createIcons();
+        });
+
+        // Salvar cliente
+        document.getElementById("cliente-form").addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const cid = document.getElementById("edit-cliente-id").value;
+          const payload = {
+            nome_cliente: document.getElementById("cliente-nome").value.trim(),
+            cpf_cliente: document.getElementById("cliente-documento").value.trim(),
+            telefone_cliente: document.getElementById("cliente-telefone").value.trim(),
+            email_cliente: document.getElementById("cliente-email").value.trim(),
+            endereco_cliente: document.getElementById("cliente-endereco").value.trim()
+          };
+
+          if (!payload.nome_cliente || !payload.cpf_cliente || !payload.telefone_cliente || !payload.email_cliente) {
+            alert("Preencha todos os campos obrigatórios.");
+            return;
+          }
+
+          const url = cid ? `/api/clientes/${cid}` : '/api/clientes';
+          const method = cid ? 'PUT' : 'POST';
+          const res = await apiFetch(url, { method, body: JSON.stringify(payload) });
+
+          if (res.sucesso) {
+            document.getElementById("cliente-modal").classList.add("hidden");
+            document.getElementById("cliente-modal").classList.remove("flex");
+            await loadAll();
+          } else {
+            alert("Erro ao salvar cliente: " + (res.erro || res.mensagem));
+          }
+        });
+
+        // Abrir modal novo equipamento
+        document.getElementById("add-equipamento-btn").addEventListener("click", () => {
+          document.getElementById("edit-equipamento-id").value = "";
+          document.getElementById("equipamento-nome").value = "";
+          document.getElementById("equipamento-categoria").value = "Laptops";
+          document.getElementById("equipamento-tipo").value = "";
+          document.getElementById("equipamento-processador").value = "";
+          document.getElementById("equipamento-ram").value = "";
+          document.getElementById("equipamento-gpu").value = "";
+          document.getElementById("equipamento-diaria").value = "";
+          document.getElementById("equipamento-estoque").value = "1";
+          document.getElementById("equipamento-descricao").value = "";
+          selectedEquipmentHardwareFilename = "";
+          document.getElementById("equipment-file-info").classList.add("hidden");
+          document.getElementById("equipamento-modal-title").innerHTML = `<i data-lucide="cpu" class="h-5 w-5 text-blue-500"></i> Cadastrar Equipamento para Locação`;
+          document.getElementById("equipamento-modal").classList.remove("hidden");
+          lucide.createIcons();
+        });
+
+        // Imagem equipamento
+        document.getElementById("hardware-file-trigger").addEventListener("click", () => {
+          document.getElementById("hardware-image-input").click();
+        });
+
+        document.getElementById("hardware-image-input").addEventListener("change", (e) => {
+          const file = e.target.files[0];
+          if (file) {
+            selectedEquipmentHardwareFilename = file.name;
+            const fileInfo = document.getElementById("equipment-file-info");
+            fileInfo.innerHTML = `Imagem Selecionada: <span class="text-blue-400 font-bold font-mono">${file.name}</span>`;
+            fileInfo.classList.remove("hidden");
+          }
+        });
+
+        // Salvar equipamento
+        document.getElementById("equipamento-form").addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const eid = document.getElementById("edit-equipamento-id").value;
+          const payload = {
+            nome_equipamento: document.getElementById("equipamento-nome").value.trim(),
+            categoria_equipamento: document.getElementById("equipamento-categoria").value,
+            tipo_equipamento: document.getElementById("equipamento-tipo").value.trim(),
+            processador_equipamento: document.getElementById("equipamento-processador").value.trim(),
+            ram_equipamento: document.getElementById("equipamento-ram").value.trim(),
+            gpu_equipamento: document.getElementById("equipamento-gpu").value.trim(),
+            valor_diaria_equipamento: Number(document.getElementById("equipamento-diaria").value),
+            quantidade_disponivel: Number(document.getElementById("equipamento-estoque").value),
+            descricao_equipamento: document.getElementById("equipamento-descricao").value.trim(),
+            imagem_equipamento: selectedEquipmentHardwareFilename || "default.jpg"
+          };
+
+          if (!payload.nome_equipamento || !payload.tipo_equipamento || !payload.processador_equipamento || payload.valor_diaria_equipamento <= 0) {
+            alert("Preencha as especificações e custos obrigatórios.");
+            return;
+          }
+
+          const url = eid ? `/api/equipamentos/${eid}` : '/api/equipamentos';
+          const method = eid ? 'PUT' : 'POST';
+          const res = await apiFetch(url, { method, body: JSON.stringify(payload) });
+
+          if (res.sucesso) {
+            document.getElementById("equipamento-modal").classList.add("hidden");
+            await loadAll();
+          } else {
+            alert("Erro ao salvar equipamento: " + (res.erro || res.mensagem));
+          }
+        });
+
+        // Abrir modal novo aluguel
+        document.getElementById("add-aluguel-btn").addEventListener("click", () => {
+          populateAlugueisDropdowns();
+          document.getElementById("edit-aluguel-id").value = "";
+          const today = new Date().toISOString().split('T')[0];
+          const nextWeek = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+          document.getElementById("aluguel-data-inicio").value = today;
+          document.getElementById("aluguel-data-fim").value = nextWeek;
+          document.getElementById("aluguel-status").value = "Pendente";
+          calculateAndRenderRentalValue();
+          document.getElementById("aluguel-modal-title").innerHTML = `<i data-lucide="clipboard-list" class="h-5 w-5 text-blue-500"></i> Abrir Locação Corporativa`;
+          document.getElementById("aluguel-modal").classList.remove("hidden");
+          lucide.createIcons();
+        });
+
+        // Salvar aluguel
+        document.getElementById("aluguel-form").addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const rid = document.getElementById("edit-aluguel-id").value;
+          const fk_cliente = Number(document.getElementById("aluguel-cliente-id").value);
+          const fk_equipamento = Number(document.getElementById("aluguel-equipamento-id").value);
+          const data_aluguel = document.getElementById("aluguel-data-inicio").value;
+          const data_devolucao = document.getElementById("aluguel-data-fim").value;
+          const status = document.getElementById("aluguel-status").value;
+
+          // Mapear status do painel para banco
+          const statusParaBanco = {
+            'Ativo': 'Em andamento',
+            'Pendente': 'Pendente',
+            'Concluido': 'Finalizado',
+            'Atrasado': 'Em andamento'
+          };
+
+          const finalCost = calculateAndRenderRentalValue();
+          if (!fk_cliente || !fk_equipamento || !data_aluguel || !data_devolucao || finalCost <= 0) {
+            alert("Ajuste as datas e locatários antes de confirmar.");
+            return;
+          }
+
+          const payload = {
+            fk_cliente,
+            fk_equipamento,
+            data_aluguel,
+            data_devolucao,
+            status_aluguel: statusParaBanco[status] || status,
+            quantidade_alugada: 1
+          };
+
+          const url = rid ? `/api/alugueis/${rid}` : '/api/alugueis';
+          const method = rid ? 'PUT' : 'POST';
+          const res = await apiFetch(url, { method, body: JSON.stringify(payload) });
+
+          if (res.sucesso) {
+            document.getElementById("aluguel-modal").classList.add("hidden");
+            await loadAll();
+          } else {
+            alert("Erro ao salvar aluguel: " + (res.erro || res.mensagem));
+          }
+        });
+
+        // Recalcular valor ao mudar equipamento/datas
+        ["aluguel-equipamento-id", "aluguel-data-inicio", "aluguel-data-fim"].forEach(id => {
+          document.getElementById(id).addEventListener("change", calculateAndRenderRentalValue);
+        });
+
+        // Busca em tempo real
+        document.getElementById("clientes-search").addEventListener("input", (e) => {
+          clientesSearchTerm = e.target.value;
+          renderClientesPanel();
+          lucide.createIcons();
+        });
+
+        document.getElementById("equipamentos-search").addEventListener("input", (e) => {
+          equipamentosSearchTerm = e.target.value;
+          renderEquipamentosPanel();
+          lucide.createIcons();
+        });
+
+        document.getElementById("alugueis-search").addEventListener("input", (e) => {
+          alugueisSearchTerm = e.target.value;
+          renderAlugueisPanel();
+          lucide.createIcons();
+        });
+
+        // Se já estava logado, carregar dados do banco
+        if (state.isLoggedIn) {
+          loadAll();
+        }
+      });
+    </script>
+  </body>
+</html>
